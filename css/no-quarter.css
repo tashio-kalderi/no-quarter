@@ -1342,3 +1342,7 @@
 .no-quarter .effects .item .effect-controls {
   border: none;
 }
+.no-quarter img[src^="icons/svg/"]:not([src$="mystery-man.svg"]),
+.no-quarter img[src*="/icons/svg/"]:not([src$="mystery-man.svg"]) {
+  filter: brightness(0);
+}

@@ -1,0 +1,7 @@
+// Foundry's built-in icons are white and vanish on the light sheet
+// background, so render them black. Custom/coloured art is untouched.
+// Stopgap until everything has its own icon.
+img[src^="icons/svg/"]:not([src$="mystery-man.svg"]),
+img[src*="/icons/svg/"]:not([src$="mystery-man.svg"]) {
+  filter: brightness(0);
+}
