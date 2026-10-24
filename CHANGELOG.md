@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Sheets: Foundry's built-in icons (the white ones under icons/svg) now show in black on No Quarter's actor, item and builder windows, so they stand out on the light background. Custom and coloured icons aren't changed, and the combat tracker and token HUD keep the white icons on their dark backgrounds.
+
 ## 0.4.1
 
 - Character builder: a search box next to "Available" on the Race, Abilities and Skills steps filters the list to pick from as you type. Every word typed has to appear in the entry's name or the note beside it, so a group or a stat such as "MIG" finds entries too. Headings with nothing left under them are hidden. Each step keeps its own search, and it stays after adding something.
