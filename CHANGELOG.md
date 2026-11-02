@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 0.4.2
 
 - Sheets: Foundry's built-in icons (the white ones under icons/svg) now show in black on No Quarter's actor, item and builder windows, so they stand out on the light background. Custom and coloured icons aren't changed, and the combat tracker and token HUD keep the white icons on their dark backgrounds.
 - SRD abilities: Impose Condition: Restrained is renamed Immobilize. It still imposes Restrained. Characters that already have it keep the old name and the old attack box behaviour until it's taken again from the compendium.
