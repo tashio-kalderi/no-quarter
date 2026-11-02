@@ -140,9 +140,9 @@
       </div>
     </div>
     {{!-- A full action that inflicts its condition on a success (Skill Boost): what its value
-          counts, and whether a better success adds stacks. --}}
+          counts, whether a better success adds stacks, and any fixed stacks on a critical. --}}
     {{#if (and (eq system.actionType "full") (eq system.automation "condition"))}}
-    <div class="grid grid-2col">
+    <div class="grid grid-3col">
       <div class="grid-span-1">
         <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.Scaling.targetHint'}}">{{localize 'NOQUARTER.Scaling.targetLabel'}}</label>
         <select name="system.scalingTarget">
@@ -154,6 +154,10 @@
         <select name="system.successStacks">
           {{selectOptions config.successStacksModes selected=system.successStacks localize=true}}
         </select>
+      </div>
+      <div class="grid-span-1">
+        <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.CritStacks.hint'}}">{{localize 'NOQUARTER.CritStacks.label'}}</label>
+        <input type="text" name="system.critStacks" value="{{system.critStacks}}" data-dtype="Number"/>
       </div>
     </div>
     {{/if}}

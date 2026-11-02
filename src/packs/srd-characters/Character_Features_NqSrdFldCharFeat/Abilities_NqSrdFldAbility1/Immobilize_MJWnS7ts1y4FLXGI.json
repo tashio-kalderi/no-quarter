@@ -1,6 +1,6 @@
 {
   "_id": "MJWnS7ts1y4FLXGI",
-  "name": "Impose Condition: Restrained",
+  "name": "Immobilize",
   "type": "ability",
   "img": "icons/svg/net.svg",
   "system": {
@@ -35,7 +35,7 @@
     "uses": null,
     "used": 0,
     "basicKey": "",
-    "attackLimit": "oneHit",
+    "attackLimit": "firstAttack",
     "condition": "restrain"
   },
   "effects": [],

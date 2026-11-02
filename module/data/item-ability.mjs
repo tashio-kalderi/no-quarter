@@ -54,6 +54,9 @@ export default class NoQuarterAbility extends NoQuarterItemBase {
       choices: Object.keys(NOQUARTER.successStacksModes),
       initial: '',
     });
+    // A fixed number of stacks on a critical success (Skill Boost: 5), in place
+    // of the usual bonus. Empty uses the bonus.
+    schema.critStacks = new fields.NumberField({ required: true, nullable: true, integer: true, initial: null, min: 1 });
     // What's done with the scaling value automatically; see NOQUARTER.abilityAutomations.
     schema.automation = new fields.StringField({
       required: true,
@@ -335,7 +338,8 @@ export default class NoQuarterAbility extends NoQuarterItemBase {
    * on a failure. A stacking condition gets the scaling value as its stacks (1
    * when that counts targets), plus NOQUARTER.successStackBonus for the degree
    * when the ability's success adds stacks. A critical success adds its bonus
-   * on top of the best tier the chances it was rolled at could reach.
+   * on top of the best tier the chances it was rolled at could reach, unless
+   * the ability sets its own critical stacks.
    * @param {string} degree   A key of NOQUARTER.successDegrees
    * @param {{regular: number, greater: number, extreme: number}} chances
    * @returns {{id: string, formula: string|null}[]}
@@ -345,6 +349,7 @@ export default class NoQuarterAbility extends NoQuarterItemBase {
     if (!this.inflictsOnSuccess || bonuses[degree] === undefined) return [];
     const stackable = !!statusList().find((s) => s.id === this.condition)?.stackable;
     if (!stackable) return [{ id: this.condition, formula: null }];
+    if (degree === 'criticalSuccess' && this.critStacks) return [{ id: this.condition, formula: String(this.critStacks) }];
     const base = this.countsTargets ? 1 : Math.max(1, this.scaledValue ?? 1);
     const addsStacks = this.successStacks ? this.successStacks === 'yes' : stackable;
     let bonus = 0;

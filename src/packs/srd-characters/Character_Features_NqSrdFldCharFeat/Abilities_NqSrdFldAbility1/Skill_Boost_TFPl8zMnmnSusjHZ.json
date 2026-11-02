@@ -32,7 +32,8 @@
     "attackLimit": "",
     "condition": "bless",
     "scalingTarget": "targets",
-    "successStacks": ""
+    "successStacks": "",
+    "critStacks": 5
   },
   "effects": [],
   "folder": "NqSrdFldAbility1",

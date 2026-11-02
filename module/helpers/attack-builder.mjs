@@ -14,8 +14,9 @@ import { TURN_STATES, getTurnState } from './turns.mjs';
  *   applies and is just listed.
  * - Extra attacks (Strike Speed) open the box again for each attack. What was
  *   picked on the first attack carries over and its stamina is only paid
- *   once; only limited abilities (Feint, Impose Condition: Restrained) are
- *   picked again, while they have uses left.
+ *   once; only limited abilities (Feint) are picked again, while they have
+ *   uses left. A "firstAttack" ability (Immobilize) is only offered on the
+ *   first attack, then carries over until it lands a hit.
  * - Stamina is paid when the attack is rolled, not when the box is confirmed,
  *   so backing out of the roll box costs nothing.
  * - During the character's own turn in combat, the box remembers where it was
@@ -100,6 +101,18 @@ const staminaCost = (ability) => ability.system.staminaCost ?? 0;
  * @param {Item} ability
  */
 const alwaysApplies = (ability) => !ability.system.isSpecial && !staminaCost(ability) && !ability.system.attackLimit;
+
+/**
+ * The abilities picked on the first attack that still apply to a later one.
+ * A "firstAttack" ability stops once it has landed a hit.
+ * @param {Item[]} all
+ * @param {object} attack   See newAttack
+ * @returns {Item[]}
+ */
+const carriedOver = (all, attack) => all.filter((a) => attack.carried.has(a.id) && !attack.landed.has(a.id));
+
+/** Abilities that only apply until they land a hit, so only one target gets them. */
+const ONE_TARGET = new Set(['oneHit', 'firstAttack']);
 
 /**
  * How many more attacks a limited ability can be added onto.
@@ -193,9 +206,11 @@ async function askAttackOptions(item, attack, uses) {
   const first = attack.index === 0;
   const all = supplementals(item);
   const always = all.filter(alwaysApplies);
-  // On later attacks, what was picked on the first carries over; only limited abilities are picked again.
-  const carried = first ? [] : all.filter((a) => attack.carried.has(a.id));
-  const choices = all.filter((a) => !alwaysApplies(a) && (first || (a.system.attackLimit && !attack.carried.has(a.id))));
+  // On later attacks, what was picked on the first carries over; only limited abilities are picked again,
+  // except first-attack ones, which are only offered on the first.
+  const carried = first ? [] : carriedOver(all, attack);
+  const again = (a) => a.system.attackLimit && a.system.attackLimit !== 'firstAttack' && !attack.carried.has(a.id);
+  const choices = all.filter((a) => !alwaysApplies(a) && (first || again(a)));
   const carriedSpecial = carried.some((a) => a.system.isSpecial);
   const checked = new Set(attack.draft ?? []);
   const stamina = actor.system.stamina?.value ?? 0;
@@ -314,7 +329,7 @@ async function makeAttack(item, attack, uses, ids) {
   const first = attack.index === 0;
   const all = supplementals(item);
   const picked = ids.map((id) => all.find((a) => a.id === id)).filter(Boolean);
-  const carried = first ? [] : all.filter((a) => attack.carried.has(a.id));
+  const carried = first ? [] : carriedOver(all, attack);
   const active = [...all.filter(alwaysApplies), ...carried, ...picked];
 
   // Abilities such as Feint give the roll advantage, like a boon.
@@ -338,7 +353,10 @@ async function makeAttack(item, attack, uses, ids) {
   }
   // The first attack sets what carries over and how many attacks there are.
   if (first) {
-    for (const ability of picked) if (!ability.system.attackLimit) attack.carried.add(ability.id);
+    for (const ability of picked) {
+      const limit = ability.system.attackLimit;
+      if (!limit || limit === 'firstAttack') attack.carried.add(ability.id);
+    }
     const extra = active
       .filter((a) => a.system.automation === 'extraAttacks')
       .reduce((sum, a) => sum + (a.system.scaledValue ?? 0), 0);
@@ -365,8 +383,8 @@ async function makeAttack(item, attack, uses, ids) {
     details: attackDetails(attack, active, unpaid),
   });
 
-  // An ability that only lands once (Restrained) is used up by a hit.
-  if (hits[0]) for (const ability of picked) if (ability.system.attackLimit === 'oneHit') attack.landed.add(ability.id);
+  // An ability that only lands once is used up by a hit.
+  if (hits[0]) for (const ability of active) if (ONE_TARGET.has(ability.system.attackLimit)) attack.landed.add(ability.id);
   attack.index += 1;
   attack.draft = null;
   return true;

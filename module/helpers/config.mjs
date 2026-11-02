@@ -155,13 +155,15 @@ NOQUARTER.successStacksModes = {
 /**
  * How often a supplemental ability can be added onto attacks. "perTurn" means
  * as many attacks per turn as its scaling value (Feint); "oneHit" means until
- * it lands on one hit, so only one target gets it (Impose Condition:
- * Restrained). Limited abilities are chosen again for each attack.
+ * it lands on one hit, so only one target gets it; "firstAttack" means it can
+ * only be picked on the first attack, then carries over until it lands a hit
+ * (Immobilize). Other limited abilities are chosen again for each attack.
  * @type {Object}
  */
 NOQUARTER.attackLimits = {
   perTurn: 'NOQUARTER.AttackLimit.perTurn',
   oneHit: 'NOQUARTER.AttackLimit.oneHit',
+  firstAttack: 'NOQUARTER.AttackLimit.firstAttack',
 };
 
 NOQUARTER.basicAttacks = {

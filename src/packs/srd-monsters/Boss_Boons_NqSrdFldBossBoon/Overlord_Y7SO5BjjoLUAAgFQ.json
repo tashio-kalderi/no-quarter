@@ -1,0 +1,31 @@
+{
+  "_id": "Y7SO5BjjoLUAAgFQ",
+  "name": "Overlord",
+  "type": "boon",
+  "img": "icons/svg/tower-flag.svg",
+  "system": {
+    "description": "<p>Whenever a non-boss monster takes a turn in combat, the boss takes a turn immediately after it. The boss does not have its own turn in a combat until all non-boss monsters are eliminated.</p>",
+    "minLevel": null,
+    "grantsWounds": false,
+    "grantsAdvantage": false
+  },
+  "effects": [],
+  "folder": "NqSrdFldBossBoon",
+  "sort": 350000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.3.3",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Y7SO5BjjoLUAAgFQ"
+}

@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Sheets: Foundry's built-in icons (the white ones under icons/svg) now show in black on No Quarter's actor, item and builder windows, so they stand out on the light background. Custom and coloured icons aren't changed, and the combat tracker and token HUD keep the white icons on their dark backgrounds.
+- SRD abilities: Impose Condition: Restrained is renamed Immobilize. It still imposes Restrained. Characters that already have it keep the old name and the old attack box behaviour until it's taken again from the compendium.
+- Attack box: Immobilize can now only be picked on the first attack. If that attack misses, it carries over to the extra attacks from Strike Speed or Speed Caster until one hits, and is listed under the carried abilities instead of being picked again. Its stamina is paid once. This uses a new Attack Limit on abilities, "Picked on the first attack, until it lands one hit (one target)".
+- SRD boss boons: added Overlord. Whenever a non-boss monster takes a turn, the boss takes a turn right after it, and it gets no turn of its own until every non-boss monster is gone. It's description only for now: the combat tracker doesn't run these extra turns.
+- Skill Boost: a critical success now gives 5 stacks of Blessed at any rank, instead of adding 2 on top of the best tier the roll could reach. This uses a new Critical Stacks field on full actions that inflict a condition. Left empty, a critical success adds stacks the old way. Characters that already have Skill Boost need to take it again from the compendium, or have Critical Stacks set to 5 on their copy.
 
 ## 0.4.1
 

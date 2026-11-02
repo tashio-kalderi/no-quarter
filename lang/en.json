@@ -305,7 +305,8 @@
       "hint": "How often this can be added onto attacks in the attack box. A limited ability is chosen again for each attack instead of carrying over.",
       "none": "None (carries over to extra attacks)",
       "perTurn": "Its value in attacks per turn",
-      "oneHit": "Until it lands one hit (one target)"
+      "oneHit": "Until it lands one hit (one target)",
+      "firstAttack": "Picked on the first attack, until it lands one hit (one target)"
     },
     "Scaling": {
       "base": "Value at Min Rank",
@@ -328,6 +329,10 @@
       "auto": "Auto (if the condition stacks)",
       "yes": "Yes",
       "no": "No"
+    },
+    "CritStacks": {
+      "label": "Critical Stacks",
+      "hint": "How many stacks of the condition a critical success gives, whatever the rank. Leave empty to add 2 on top of the best tier the roll could reach."
     },
     "Targets": {
       "One": "1 target",
