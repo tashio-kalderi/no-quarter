@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 0.5.0
 
 - Items: the first SRD items, Minor Healing Inscription (Common, removes 1 wound) and Major Healing Inscription (Rare, removes 3 wounds), each with 3 uses. The SRD compendium's Items folder now groups items by rarity, in Common and Rare folders.
 - Items: items have a Rarity (Common, Uncommon, Rare, Very Rare or Legendary), Uses (left and maximum) and Removes Wounds. Clicking an item with uses on the Items tab asks who it's used on: yourself or a token you've targeted. It removes that many wounds, spends a use and posts the result. It isn't spent if the creature has no wounds. When the last use is spent, one of the item is used up: the next in the stack starts with full uses, and the last is removed. The GM's client removes the wounds when the creature isn't yours. The Items tab shows each item's rarity, uses and quantity.
