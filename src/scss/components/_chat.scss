@@ -166,3 +166,42 @@
     }
   }
 }
+
+.no-quarter-roll .roll-staggered {
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+.no-quarter-condition-checks .nq-condition-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+
+  .nq-condition-check-name {
+    flex: 1;
+    font-weight: bold;
+  }
+
+  .nq-condition-check-button {
+    flex: 0 0 auto;
+    width: auto;
+    line-height: 1.6;
+    padding: 0 6px;
+  }
+}
+
+// The dialog for picking an ability's spells, such as Hedge Magic's.
+.spell-picker .spell-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+
+  .spell-choice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}

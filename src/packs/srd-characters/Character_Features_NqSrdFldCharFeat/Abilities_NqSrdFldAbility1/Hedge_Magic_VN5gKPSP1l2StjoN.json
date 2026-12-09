@@ -1,0 +1,54 @@
+{
+  "_id": "VN5gKPSP1l2StjoN",
+  "name": "Hedge Magic",
+  "type": "ability",
+  "img": "icons/svg/light.svg",
+  "system": {
+    "description": "<p>You’re able to create minor magical effects. At each rank, you can unlock any one of the options below.</p><p>Light. You cause an object you touch to shed magical light in a 30-foot radius. You can extinguish the light at any time. Regular success: lasts 1 hour; greater success: lasts 8 hours; extreme success: lasts 24 hours.</p><p>Mending. You repair breaks, tears, cracks, and other physical damage to a nonmagical object you touch, provided all its necessary pieces are present. This does not restore lost magical properties. Regular success: repairs an object up to 10 lbs.; greater success: repairs an object up to 100 lbs.; extreme success: repairs an object up to 1000 lbs.</p><p>Mage Hand. You magically manipulate objects within 30 feet of you as though using your own hand. You cannot make attacks with Mage Hand. The effect lasts 1 minute. Regular success: manipulate up to 10 lbs.; greater success: manipulate up to 25 lbs.; extreme success: manipulate up to 50 lbs.</p><p>Alarm. You magically ward an area no larger than 20 feet on each side. Whenever a creature enters the warded area, you are mentally alerted, even if you are asleep. When creating the ward, you can designate creatures that do not trigger the alarm. Regular success: lasts 1 hour; greater success: lasts 8 hours; extreme success: lasts 24 hours.</p><p>Message. You mentally communicate a short message to a creature whose presence you are aware of. The creature can immediately respond with a short message of its own. No other creatures can hear this communication. Regular success: range 100 feet; greater success: range 500 feet; extreme success: range 1 mile.</p>",
+    "actionType": "full",
+    "stats": [
+      "mind"
+    ],
+    "basicAttacks": [],
+    "scaling": {
+      "base": null,
+      "step": 0,
+      "mode": "perRank"
+    },
+    "automation": "",
+    "rank": null,
+    "special": false,
+    "minRank": 1,
+    "maxRank": 5,
+    "staminaCost": 1,
+    "effect": "You’re able to create minor magical effects. At each rank, you can unlock any one of the options below. Light. You cause an object you touch to shed magical light in a 30-foot radius. You can extinguish the light at any time. Regular success: lasts 1 hour; greater success: lasts 8 hours; extreme success: lasts 24 hours. Mending. You repair breaks, tears, cracks, and other physical damage to a nonmagical object you touch, provided all its necessary pieces are present. This does not restore lost magical properties. Regular success: repairs an object up to 10 lbs.; greater success: repairs an object up to 100 lbs.; extreme success: repairs an object up to 1000 lbs. Mage Hand. You magically manipulate objects within 30 feet of you as though using your own hand. You cannot make attacks with Mage Hand. The effect lasts 1 minute. Regular success: manipulate up to 10 lbs.; greater success: manipulate up to 25 lbs.; extreme success: manipulate up to 50 lbs. Alarm. You magically ward an area no larger than 20 feet on each side. Whenever a creature enters the warded area, you are mentally alerted, even if you are asleep. When creating the ward, you can designate creatures that do not trigger the alarm. Regular success: lasts 1 hour; greater success: lasts 8 hours; extreme success: lasts 24 hours. Message. You mentally communicate a short message to a creature whose presence you are aware of. The creature can immediately respond with a short message of its own. No other creatures can hear this communication. Regular success: range 100 feet; greater success: range 500 feet; extreme success: range 1 mile.",
+    "damage": null,
+    "attacks": 1,
+    "damageType": "",
+    "range": "",
+    "uses": null,
+    "used": 0,
+    "basicKey": "",
+    "attackLimit": "",
+    "spellMode": "choice"
+  },
+  "effects": [],
+  "folder": "NqSrdFldAbility1",
+  "sort": 2100000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!VN5gKPSP1l2StjoN"
+}

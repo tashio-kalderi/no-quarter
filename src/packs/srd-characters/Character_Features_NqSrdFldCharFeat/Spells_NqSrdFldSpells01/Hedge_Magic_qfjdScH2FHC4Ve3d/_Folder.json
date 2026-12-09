@@ -1,0 +1,23 @@
+{
+  "_id": "qfjdScH2FHC4Ve3d",
+  "name": "Hedge Magic",
+  "type": "Item",
+  "folder": "NqSrdFldSpells01",
+  "sorting": "a",
+  "sort": 300000,
+  "color": null,
+  "description": "",
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!qfjdScH2FHC4Ve3d"
+}

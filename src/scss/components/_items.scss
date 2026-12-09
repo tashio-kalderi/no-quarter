@@ -119,3 +119,20 @@
   flex: 0 0 200px;
   padding: 0 8px;
 }
+
+// Rarity, uses and quantity columns in the Items tab.
+.item-rarity {
+  flex: 0 0 90px;
+}
+
+.item-uses,
+.item-quantity {
+  flex: 0 0 60px;
+}
+
+// The "/" between an item's uses and its maximum on the item sheet.
+.uses-separator {
+  flex: 0 0 16px;
+  text-align: center;
+  line-height: var(--input-height, 26px);
+}

@@ -1,0 +1,32 @@
+{
+  "_id": "mPsjFyjp929o7Vpb",
+  "name": "Flight",
+  "type": "spell",
+  "img": "icons/svg/wing.svg",
+  "system": {
+    "description": "<p>You or another creature weighing a maximum of 300 lbs. can fly and hover in the air. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour.</p>",
+    "rank": 3,
+    "ability": "Enhanced Movement",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "I3CjYYK71J919CMe",
+  "sort": 300000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!mPsjFyjp929o7Vpb"
+}

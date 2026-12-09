@@ -1,0 +1,32 @@
+{
+  "_id": "l3Gx2xNWuJqT7p20",
+  "name": "Teleport",
+  "type": "spell",
+  "img": "icons/svg/teleport.svg",
+  "system": {
+    "description": "<p>You or another creature you can see teleports to an unoccupied spot you can see. Regular success: affects 1 creature, teleportation range 30 feet; greater success: affects up to 3 creatures, teleportation range 150 feet; extreme success: affects up to 6 creatures, teleportation range 500 feet.</p>",
+    "rank": 5,
+    "ability": "Enhanced Movement",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "I3CjYYK71J919CMe",
+  "sort": 500000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!l3Gx2xNWuJqT7p20"
+}

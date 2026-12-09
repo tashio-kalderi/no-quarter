@@ -1,5 +1,12 @@
 import { NOQUARTER } from './config.mjs';
-import { activeRollPenalties, activeForcedAdvantage, activeForcedDisadvantage, stackCount } from './conditions.mjs';
+import {
+  activeRollPenalties,
+  activeForcedAdvantage,
+  activeForcedDisadvantage,
+  isStaggered,
+  stackCount,
+  targetsGiveAdvantage,
+} from './conditions.mjs';
 import { conditionsHtml } from './damage.mjs';
 
 /**
@@ -85,12 +92,11 @@ function bracketText(chances, tag) {
 
 /**
  * Ask how a roll is made: normally, with advantage, or with disadvantage.
- * When the actor has an active condition that penalizes rolls (such as
- * Blind or Burning), also asks whether that penalty applies to this
- * particular roll, as a checkbox above the mode buttons, checked by default -
- * most rolls are affected, but a roll that doesn't rely on sight can opt out.
- * Some penalties (such as Burning) cost self-damage to opt out of instead of
- * being free to decline; that's noted next to the checkbox. When the actor
+ * When the actor has an active condition that penalizes rolls (none do at
+ * the moment, see CONDITION_ROLL_PENALTIES), also asks whether that penalty
+ * applies to this particular roll, as a checkbox above the mode buttons,
+ * checked by default. Some penalties cost self-damage to opt out of instead
+ * of being free to decline; that's noted next to the checkbox. When the actor
  * has a condition that forces disadvantage (such as Poisoned, or Restrained on
  * an ability check), Normal and
  * Advantage are disabled instead - there is no opting out of that one. A
@@ -98,8 +104,10 @@ function bracketText(chances, tag) {
  * gives advantage (Powerhouse), likewise leaves only Advantage, and when
  * advantage and disadvantage are both forced they cancel out, leaving only
  * Normal. An ability added onto an attack that gives it advantage (Feint)
- * counts like a boon. The supplemental abilities themselves are picked in
- * the attack box before this (see helpers/attack-builder.mjs).
+ * counts like a boon, and so does an attack on targets that are all Blinded
+ * (the user's Foundry targets, see targetsGiveAdvantage). The supplemental
+ * abilities themselves are picked in the attack box before this (see
+ * helpers/attack-builder.mjs).
  * @param {object} options
  * @param {string} options.label    The name of the stat or ability being rolled
  * @param {{regular: number, greater: number, extreme: number}} options.chances
@@ -107,12 +115,13 @@ function bracketText(chances, tag) {
  * @param {Actor} [options.actor]   The actor the roll is made for, to check for penalizing conditions
  * @param {boolean} [options.ability]  Whether this is an ability check rather than a stat check
  * @param {string[]} [options.grants]  Names of abilities giving this roll advantage, such as Feint
+ * @param {boolean} [options.attack]  Whether this roll is an attack, which has advantage against Blinded targets
  * @returns {Promise<{mode: 'normal'|'advantage'|'disadvantage', forced: boolean, penalty: number, cost: number, consumed: string[], grants: boolean}|null>}
  *   Null if the dialog is closed. `forced` is whether conditions picked the mode, and `grants` whether
  *   an ability gave advantage. Pass the result to
  *   `applyRollCosts` once the roll goes ahead, or to `attackRolls` first for an ability that makes several attacks.
  */
-export async function askRollMode({ label, chances, tag, actor, ability = false, grants = [] }) {
+export async function askRollMode({ label, chances, tag, actor, ability = false, grants = [], attack = false }) {
   const esc = foundry.utils.escapeHTML;
   const bracket = bracketText(chances, tag);
   const penalties = activeRollPenalties(actor);
@@ -138,7 +147,9 @@ export async function askRollMode({ label, chances, tag, actor, ability = false,
   const disLabels = labels(forcedDis);
   const stackLabels = labels(forcedAdv);
   const boonLabels = (actor?.advantageBoons ?? []).map((boon) => boon.name);
-  const advLabels = [...stackLabels, ...boonLabels, ...grants];
+  const blindTargets = attack && targetsGiveAdvantage();
+  const targetLabels = blindTargets ? [game.i18n.localize('NOQUARTER.RollMode.BlindTargets')] : [];
+  const advLabels = [...stackLabels, ...boonLabels, ...grants, ...targetLabels];
   let forcedMode = null;
   let forcedRows = [];
   // The modes that can't be picked, and the one picked by default.
@@ -165,6 +176,7 @@ export async function askRollMode({ label, chances, tag, actor, ability = false,
       ...stackLabels.map((condition) => game.i18n.format('NOQUARTER.RollMode.ForcedAdvantage', { condition })),
       ...boonLabels.map((boon) => game.i18n.format('NOQUARTER.RollMode.BoonAdvantage', { boon })),
       ...grants.map((ability) => game.i18n.format('NOQUARTER.RollMode.AbilityAdvantage', { ability })),
+      ...(blindTargets ? [game.i18n.localize('NOQUARTER.RollMode.BlindTargetsAdvantage')] : []),
     ];
   }
   if (forcedMode) {
@@ -186,7 +198,7 @@ export async function askRollMode({ label, chances, tag, actor, ability = false,
         if (checked) penalty += entry.amount;
         else if (entry.ignoreCost) cost += entry.ignoreCost;
       }
-      return { mode: action, forced: !!forcedMode, penalty, cost, consumed, grants: grants.length > 0 };
+      return { mode: action, forced: !!forcedMode, penalty, cost, consumed, grants: grants.length > 0 || blindTargets };
     },
   });
 
@@ -208,7 +220,7 @@ export async function askRollMode({ label, chances, tag, actor, ability = false,
  * stack only the first attack has advantage and the rest are made normally,
  * or with disadvantage when a forced disadvantage (Poisoned) is no longer
  * cancelled out. A boon that gives advantage (Powerhouse), or an ability
- * added onto the attack that does (Feint), applies to every attack. Self-damage for ignoring a roll penalty (Burning) is paid
+ * added onto the attack that does (Feint), applies to every attack. Self-damage for ignoring a roll penalty is paid
  * for every attack. A mode the user picked freely is kept for all of them.
  * @param {Actor} actor
  * @param {object} asked   The result of askRollMode
@@ -256,7 +268,7 @@ export function attackRolls(actor, asked, attacks) {
  * @param {number} options.index   Which attack this is, for the hit's `data-hit`
  * @returns {Promise<{roll: Roll, html: string, hit: object|null}>}  `hit` is what a hit applies, see helpers/damage.mjs
  */
-async function rollOnce({ chances, wounds, damage, damageType, conditions = [], ignoreDr, targets, mode, index }) {
+async function rollOnce({ chances, wounds, damage, damageType, conditions = [], ignoreDr, targets, mode, index, staggered }) {
   const roll = await new Roll(mode === 'normal' ? '1d100' : '2d100').evaluate();
 
   // Both natural results, in the order they were rolled.
@@ -270,8 +282,16 @@ async function rollOnce({ chances, wounds, damage, damageType, conditions = [], 
     .sort((a, b) => a.total - b.total || a.natural - b.natural);
   const { natural, total } = mode === 'disadvantage' ? rolls.at(-1) : rolls[0];
 
-  const degree = successDegree(natural, chances, wounds);
+  // Staggered turns a Greater or Extreme success into a plain Success.
+  const rolled = successDegree(natural, chances, wounds);
+  const degree = staggered && (rolled === 'greater' || rolled === 'extreme') ? 'regular' : rolled;
   const result = game.i18n.localize(NOQUARTER.successDegrees[degree]);
+  const staggeredHtml =
+    degree === rolled
+      ? ''
+      : `<div class="roll-staggered">${foundry.utils.escapeHTML(
+          game.i18n.format('NOQUARTER.Chat.Staggered', { degree: game.i18n.localize(NOQUARTER.successDegrees[rolled]) })
+        )}</div>`;
   if (typeof conditions === 'function') conditions = conditions(degree, chances);
 
   // Only a success has a damage bonus. A hit's damage and conditions sit in a
@@ -316,10 +336,11 @@ async function rollOnce({ chances, wounds, damage, damageType, conditions = [], 
       : `<div class="roll-mode">${game.i18n.localize(NOQUARTER.rollModes[mode])}: ${naturals.join(', ')}</div>`;
 
   const html = `<div class="roll-result degree-${degree}">${result}</div>
+    ${staggeredHtml}
     <div class="roll-total">${game.i18n.localize('NOQUARTER.Chat.Roll')}: <strong>${total}</strong>${woundNote}</div>
     ${modeHtml}
     ${hitHtml}`;
-  return { roll, html, hit };
+  return { roll, html, hit, degree };
 }
 
 /**
@@ -334,7 +355,8 @@ async function rollOnce({ chances, wounds, damage, damageType, conditions = [], 
  * An ability that makes several attacks rolls each one separately, with its
  * own degree of success and damage, all in the same message.
  * @param {object} options
- * @param {Actor} [options.actor]   The actor the roll is made for
+ * @param {Actor} [options.actor]   The actor the roll is made for. A Staggered actor's Greater and Extreme
+ *   successes count as Successes.
  * @param {string} options.label    The name of the stat or ability rolled
  * @param {{regular: number, greater: number, extreme: number}} options.chances
  * @param {number|null} [options.damage]   Base damage; the degree of success adds to it
@@ -348,7 +370,8 @@ async function rollOnce({ chances, wounds, damage, damageType, conditions = [], 
  * @param {string} [options.tag]   Text shown in brackets after the name instead of the success chances, such as a monster ability's damage type and range
  * @param {'normal'|'advantage'|'disadvantage'} [options.mode='normal']
  * @param {string[]} [options.modes]   The mode of each attack, from attackRolls; rolls that many times instead of once
- * @returns {Promise<{rolls: Roll[], hits: (object|null)[]}>}   What each attack that hit applies, null for a miss
+ * @returns {Promise<{rolls: Roll[], hits: (object|null)[], degrees: string[]}>}   What each attack that hit applies,
+ *   null for a miss, and each attack's degree of success
  */
 export async function rollSuccess({
   actor,
@@ -367,11 +390,12 @@ export async function rollSuccess({
 }) {
   const wounds = actor?.usesWounds ? actor.system.wounds : 0;
   const count = modes.length;
+  const staggered = isStaggered(actor);
 
   const results = [];
   for (const [index, attackMode] of modes.entries()) {
     results.push(
-      await rollOnce({ chances, wounds, damage, damageType, conditions, ignoreDr, targets, mode: attackMode, index })
+      await rollOnce({ chances, wounds, damage, damageType, conditions, ignoreDr, targets, mode: attackMode, index, staggered })
     );
   }
   // What each attack that hit applies, by attack, for dragging onto a target.
@@ -414,5 +438,5 @@ export async function rollSuccess({
     },
     { messageMode: game.settings.get('core', 'messageMode') }
   );
-  return { rolls, hits };
+  return { rolls, hits, degrees: results.map((r) => r.degree) };
 }

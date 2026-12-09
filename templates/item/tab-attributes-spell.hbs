@@ -1,6 +1,18 @@
 <section class="tab attributes {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
-  <div class="resource">
-    <label class="resource-label">Spell Level</label>
-    <input type="text" name="system.spellLevel" value="{{system.spellLevel}}" data-dtype="Number"/>
+  {{!-- A spell is cast as its ability, at the ability's stat and rank. --}}
+  <div class="grid grid-3col">
+    <div class="grid-span-1">
+      <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.Spell.AbilityHint'}}">{{localize 'NOQUARTER.Spell.Ability'}}</label>
+      <input type="text" name="system.ability" value="{{system.ability}}"/>
+    </div>
+    <div class="grid-span-1">
+      <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.Spell.RankHint'}}">{{localize 'NOQUARTER.Spell.Rank'}}</label>
+      <input type="text" name="system.rank" value="{{system.rank}}" data-dtype="Number"/>
+    </div>
+    <div class="grid-span-1">
+      <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.Spell.StaminaHint'}}">Stamina Cost</label>
+      <input type="text" name="system.staminaCost" value="{{system.staminaCost}}" data-dtype="Number"
+             placeholder="{{spellAbilityCost}}"/>
+    </div>
   </div>
 </section>

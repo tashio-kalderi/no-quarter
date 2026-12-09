@@ -189,3 +189,59 @@
   white-space: nowrap;
   padding: 0 4px;
 }
+
+// Spells tab: name | ability | stat | success chances | stamina | controls.
+// Shares the abilities list's look, with its own columns.
+.spells-list .spell-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 3.6rem 8.3rem 3rem 4.6rem;
+  align-items: center;
+  column-gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+
+  .item-name {
+    cursor: pointer;
+  }
+
+  .spell-ability {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .spell-cost {
+    text-align: center;
+  }
+}
+
+// Stat and stamina are centred under their headers.
+.spells-list .spell-row > :nth-child(3),
+.spells-list .ability-header > :nth-child(5) {
+  text-align: center;
+}
+
+.spells-list.ability-section + .ability-section {
+  margin-top: 10px;
+}
+
+// An ability such as Hedge Magic with spells still to pick or give up.
+.spell-pending {
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 4px 8px;
+  border: 1px solid rgba(120, 60, 0, 0.6);
+  border-radius: 4px;
+  background: rgba(255, 170, 0, 0.18);
+
+  button {
+    flex: none;
+    width: auto;
+  }
+}
+
+.spells-empty {
+  font-style: italic;
+  opacity: 0.7;
+}

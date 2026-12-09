@@ -12,3 +12,29 @@
     border: none;
   }
 }
+
+.effects .nq-condition-help {
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+
+  button {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
+.effects .nq-condition-check-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin-left: 6px;
+
+  button {
+    width: auto;
+    line-height: 1.4;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+}

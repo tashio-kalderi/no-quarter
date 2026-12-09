@@ -1,0 +1,23 @@
+{
+  "_id": "NqSrdFldItemRare",
+  "name": "Rare",
+  "type": "Item",
+  "folder": "NqSrdFldItems001",
+  "sorting": "a",
+  "sort": 300000,
+  "color": null,
+  "description": "",
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!NqSrdFldItemRare"
+}

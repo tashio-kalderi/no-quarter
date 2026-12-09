@@ -2,10 +2,12 @@ import {
   effectActions,
   prepareActiveEffectCategories,
 } from '../helpers/effects.mjs';
+import { conditionChecks, postConditionChecks, rollConditionCheck } from '../helpers/condition-checks.mjs';
 import { formatRange } from '../helpers/range.mjs';
 import { buildingLocked, finishBuilding } from '../helpers/build-mode.mjs';
 import { addRacialSkill, addSkill } from '../helpers/racial-skills.mjs';
 import { CharacterBuilder } from '../applications/character-builder.mjs';
+import { spellChoicesPending, syncSpells } from '../helpers/spells.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -35,6 +37,10 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       enterBuild: NoQuarterActorSheet.#onEnterBuild,
       finishBuild: NoQuarterActorSheet.#onFinishBuild,
       openBuilder: NoQuarterActorSheet.#onOpenBuilder,
+      conditionCheck: NoQuarterActorSheet.#onConditionCheck,
+      postConditionChecks: NoQuarterActorSheet.#onPostConditionChecks,
+      postDescription: NoQuarterActorSheet.#onPostDescription,
+      chooseSpells: NoQuarterActorSheet.#onChooseSpells,
       ...effectActions,
     },
   };
@@ -127,6 +133,7 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       system: actor.system,
       flags: actor.flags,
       config: CONFIG.NOQUARTER,
+      isGM: game.user.isGM,
       // A breather can't be taken mid-fight.
       inCombat: actor.inStartedCombat,
       usesWounds: actor.usesWounds,
@@ -189,6 +196,13 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       case 'effects':
         // Effects stored on the actor as well as any on its items
         context.effects = prepareActiveEffectCategories(this.actor.allApplicableEffects());
+        // The checks that can end each condition, by the id of its effect.
+        context.conditionChecks = {};
+        for (const check of conditionChecks(this.actor)) {
+          const effect = this.actor.effects.find((e) => e.statuses.has(check.id));
+          if (effect) context.conditionChecks[effect.id] = check;
+        }
+        context.hasConditionChecks = Object.keys(context.conditionChecks).length > 0;
         break;
     }
     return context;
@@ -196,21 +210,17 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
 
   /**
    * Organize and classify Items for Actor sheets.
-   * @returns {{gear: Item[], abilities: object[], abilitySections: object[], spells: Record<number, Item[]>, racialSkills: object[], skills: Item[]}}
+   * @returns {{gear: Item[], abilities: object[], abilitySections: object[], spells: object[], spellChoices: object[], racialSkills: object[], skills: Item[]}}
    * @protected
    */
   _prepareItems() {
     const gear = [];
     const skills = [];
-    const spells = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [] };
 
     const items = this.actor.items.contents.sort((a, b) => a.sort - b.sort);
     for (const i of items) {
       if (i.type === 'item') gear.push(i);
       else if (i.type === 'skill') skills.push(i);
-      else if (i.type === 'spell' && i.system.spellLevel != undefined) {
-        spells[i.system.spellLevel].push(i);
-      }
     }
 
     // Skills are listed by name.
@@ -222,9 +232,66 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       skills,
       abilities,
       abilitySections: this._prepareAbilitySections(abilities),
-      spells,
+      ...this._prepareSpells(),
       racialSkills: this._prepareRacialSkills(),
     };
+  }
+
+  /**
+   * A character's spells in a section per rank, 0 to 5, each with the ability
+   * it's from, that ability's stats and its success chances; and the
+   * abilities whose spells are still to be picked or given up.
+   * @returns {{spells: object[], spellChoices: object[]}}
+   * @protected
+   */
+  _prepareSpells() {
+    const maxRank = CONFIG.NOQUARTER.successRules.maxRank;
+    const sections = Array.from({ length: maxRank + 1 }, (_, rank) => ({
+      rank,
+      label: game.i18n.format('NOQUARTER.Spell.RankSection', { rank }),
+      spells: [],
+    }));
+    const spells = this.actor.items
+      .filter((i) => i.type === 'spell')
+      .sort((a, b) => {
+        const an = a.system.sourceAbility?.name ?? a.system.ability;
+        const bn = b.system.sourceAbility?.name ?? b.system.ability;
+        return an.localeCompare(bn) || a.sort - b.sort || a.name.localeCompare(b.name);
+      });
+    for (const i of spells) {
+      const ability = i.system.sourceAbility;
+      sections[Math.clamp(i.system.rank, 0, maxRank)].spells.push({
+        _id: i.id,
+        name: i.name,
+        img: i.img || Item.DEFAULT_ICON,
+        abilityName: ability?.name ?? i.system.ability,
+        statList: ability ? this._abilityStatInfo(ability).statList ?? [] : [],
+        cost: i.system.cost,
+        chances: i.system.chances,
+        available: i.system.available,
+        unavailableTooltip: !ability
+          ? game.i18n.localize('NOQUARTER.Spell.NoAbility')
+          : game.i18n.format('NOQUARTER.Spell.Unavailable', {
+              name: i.name,
+              ability: ability.name,
+              rank: Math.max(1, i.system.rank),
+            }),
+      });
+    }
+
+    const spellChoices = this.actor.items
+      .filter((i) => i.type === 'ability' && i.system.spellMode === 'choice')
+      .map((i) => ({ _id: i.id, name: i.name, pending: spellChoicesPending(i) }))
+      .filter((c) => c.pending !== 0)
+      .map((c) => ({
+        ...c,
+        label: game.i18n.format(c.pending > 0 ? 'NOQUARTER.Spell.PendingAdd' : 'NOQUARTER.Spell.PendingRemove', {
+          name: c.name,
+          count: Math.abs(c.pending),
+        }),
+      }));
+
+    return { spells: sections.filter((s) => s.spells.length), spellChoices };
   }
 
   /**
@@ -579,7 +646,7 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    */
   static async #onCreateItem(event, target) {
     if (!this.isEditable) return;
-    // Anything else on the button, like data-spell-level, is system data.
+    // Anything else on the button, like data-action-type, is system data.
     const { action, type, ...system } = target.dataset;
     return Item.create(
       { name: `New ${type.capitalize()}`, type, system },
@@ -613,6 +680,51 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   static #onResetUses() {
     if (!this.isEditable) return;
     return this.actor.resetAbilityUses();
+  }
+
+  /**
+   * Make a check to end one of this actor's conditions, with this actor
+   * making it, see helpers/condition-checks.mjs.
+   * @this {NoQuarterActorSheet}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static async #onConditionCheck(event, target) {
+    if (!this.isEditable) return;
+    const { status, stat } = target.dataset;
+    return rollConditionCheck(this.actor, this.actor, status, stat);
+  }
+
+  /**
+   * Post this actor's conditions to chat, so another creature can make the
+   * check to end one.
+   * @this {NoQuarterActorSheet}
+   */
+  static #onPostConditionChecks() {
+    return postConditionChecks(this.actor);
+  }
+
+  /**
+   * Post an item's description to chat without using it, such as a spell's.
+   * @this {NoQuarterActorSheet}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static #onPostDescription(event, target) {
+    return this.#getItem(target)?.postDescription();
+  }
+
+  /**
+   * Pick, or give up, the spells a "choice" ability such as Hedge Magic is
+   * owed or has too many of for its rank (see helpers/spells.mjs).
+   * @this {NoQuarterActorSheet}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static #onChooseSpells(event, target) {
+    if (!this.isEditable) return;
+    const ability = this.#getItem(target);
+    if (ability) return syncSpells(ability);
   }
 
   /**

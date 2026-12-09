@@ -4,7 +4,7 @@
   "type": "ability",
   "img": "icons/svg/aura.svg",
   "system": {
-    "description": "<p>Each rank grants +1 magic damage reduction.</p>",
+    "description": "<p>Grants +1 magic damage reduction, increasing to +2 at rank 3 and +3 at rank 5.</p>",
     "actionType": "passive",
     "stats": [
       "mind"
@@ -13,7 +13,7 @@
     "scaling": {
       "base": 1,
       "step": 1,
-      "mode": "perRank"
+      "mode": "everyOtherRank"
     },
     "automation": "mdr",
     "rank": null,
@@ -21,7 +21,7 @@
     "minRank": 1,
     "maxRank": 5,
     "staminaCost": null,
-    "effect": "Each rank grants +1 magic damage reduction.",
+    "effect": "Grants +1 magic damage reduction, increasing to +2 at rank 3 and +3 at rank 5.",
     "damage": null,
     "attacks": 1,
     "damageType": "",

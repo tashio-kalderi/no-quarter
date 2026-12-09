@@ -1,0 +1,32 @@
+{
+  "_id": "Yaun0Mvypv4wuMot",
+  "name": "Spider Climb",
+  "type": "spell",
+  "img": "icons/svg/ladder.svg",
+  "system": {
+    "description": "<p>You or another creature gains the ability to climb on vertical surfaces and ceilings like a spider. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour.</p>",
+    "rank": 1,
+    "ability": "Enhanced Movement",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "I3CjYYK71J919CMe",
+  "sort": 100000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Yaun0Mvypv4wuMot"
+}

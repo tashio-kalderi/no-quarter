@@ -4,16 +4,27 @@ import { TURN_STATES } from './turns.mjs';
  * Some status effects stack instead of behaving as a plain on/off toggle.
  * Left-click adds a stack (creating the effect at 1 if it isn't present),
  * right-click removes one (deleting the effect once it reaches 0). What a
- * stack *means* is up to whichever condition uses it - an independent
- * instance (e.g. multiple Bleeds) or a duration counter (e.g. Poisoned) -
- * the mechanism here is identical either way. Every other status effect
+ * stack *means* is up to whichever condition uses it - a value (e.g. the
+ * Bleeding value) or a count of uses (e.g. Blessed) - the mechanism here is
+ * identical either way. Every other status effect
  * keeps Foundry's default toggle behavior untouched.
  *
- * Only the built-in "bleeding", "blind", "poison" and "bless" statuses are
- * marked stackable so far; the real condition list arrives in a later pass.
+ * Bleeding, Burning and Vulnerability count their value in stacks; Blessed
+ * counts its uses.
  * @type {string[]}
  */
-const STACKABLE_STATUS_IDS = ['bleeding', 'blind', 'poison', 'bless'];
+const STACKABLE_STATUS_IDS = ['bleeding', 'burning', 'vulnerable', 'bless'];
+
+/**
+ * No Quarter's conditions that Foundry doesn't have built in. They are added
+ * to the status effects in registerStackableConditions.
+ * @type {{id: string, name: string, img: string}[]}
+ */
+const SYSTEM_STATUS_EFFECTS = [
+  { id: 'slowed', name: 'NOQUARTER.Condition.Slowed', img: 'icons/svg/clockwork.svg' },
+  { id: 'staggered', name: 'NOQUARTER.Condition.Staggered', img: 'icons/svg/falling.svg' },
+  { id: 'vulnerable', name: 'NOQUARTER.Condition.Vulnerability', img: 'icons/svg/hazard.svg' },
+];
 
 /**
  * Status effects that help whoever has them (buffs), such as Blessed. Every
@@ -85,8 +96,8 @@ export async function addStack(actor, statusId) {
 
 /**
  * Give an actor a number of stacks of a status, unless it already has as many
- * or more. Stacks don't add up: the largest number applies, so 4 stacks of
- * Poisoned stay at 4 when 1 more is inflicted, and 2 become 4 when 4 are.
+ * or more. Stacks don't add up: the largest number applies, so Bleeding 4
+ * stays at 4 when 1 more is inflicted, and 2 becomes 4 when 4 is.
  * @param {Actor} actor
  * @param {string} statusId
  * @param {number} count
@@ -120,6 +131,33 @@ export async function removeStack(actor, statusId) {
   const stacks = (existing.getFlag(FLAG_SCOPE, STACKS_FLAG) ?? 1) - 1;
   if (stacks <= 0) await existing.delete();
   else await existing.setFlag(FLAG_SCOPE, STACKS_FLAG, stacks);
+}
+
+/**
+ * Take several stacks off a status at once, deleting the effect once it
+ * reaches 0 (e.g. treating Bleeding with a Greater success takes 2).
+ * @param {Actor} actor
+ * @param {string} statusId
+ * @param {number} count
+ * @returns {Promise<number>}  The stacks left
+ */
+export async function lowerStacks(actor, statusId, count) {
+  const existing = findStatusEffect(actor, statusId);
+  if (!existing || count <= 0) return stackCount(actor, statusId);
+  const stacks = (existing.getFlag(FLAG_SCOPE, STACKS_FLAG) ?? 1) - count;
+  if (stacks <= 0) await existing.delete();
+  else await existing.setFlag(FLAG_SCOPE, STACKS_FLAG, stacks);
+  return Math.max(0, stacks);
+}
+
+/**
+ * Take a status off an actor, whether it stacks or not.
+ * @param {Actor} actor
+ * @param {string} statusId
+ * @returns {Promise<void>}
+ */
+export async function endStatus(actor, statusId) {
+  await findStatusEffect(actor, statusId)?.delete();
 }
 
 /* -------------------------------------------- */
@@ -348,6 +386,9 @@ function stackAwareToken(BaseToken) {
  * statuses stack and which are buffs.
  */
 export function registerStackableConditions() {
+  for (const status of SYSTEM_STATUS_EFFECTS) {
+    if (!CONFIG.statusEffects.some((s) => s.id === status.id)) CONFIG.statusEffects.push({ ...status });
+  }
   CONFIG.Token.hudClass = NoQuarterTokenHUD;
   CONFIG.Token.objectClass = stackAwareToken(CONFIG.Token.objectClass);
   for (const id of STACKABLE_STATUS_IDS) {
@@ -382,29 +423,22 @@ export function registerStackableConditions() {
  */
 const CONDITION_TURN_EFFECTS = {
   bleeding: {
-    // Deals damage equal to the current stack count at the start of the
-    // bleeding character's turn.
+    // Deals damage equal to the Bleeding value at the start of the bleeding
+    // character's turn. Damage reduction doesn't apply.
     async onStartTurn(actor, stacks) {
       await actor.modifyTokenAttribute('health', -stacks, true, true);
     },
-    // Loses one stack at the end of the character's turn.
+    // The value drops by one at the end of the character's turn.
     async onEndTurn(actor) {
       await removeStack(actor, 'bleeding');
     },
   },
-  blind: {
-    // A Blind stack is a duration in turns, not a severity - it just counts
-    // down, with no start-of-turn effect of its own (see the roll penalty
-    // below for what Blind actually does).
-    async onEndTurn(actor) {
-      await removeStack(actor, 'blind');
-    },
-  },
-  poison: {
-    // Likewise, a Poison stack is a duration, not a severity (see the
-    // forced-disadvantage effect below for what Poisoned actually does).
-    async onEndTurn(actor) {
-      await removeStack(actor, 'poison');
+  burning: {
+    // Deals damage equal to the Burning value at the start of the character's
+    // turn, ignoring damage reduction. It lasts until put out with a check
+    // (see condition-checks.mjs).
+    async onStartTurn(actor, stacks) {
+      await actor.modifyTokenAttribute('health', -stacks, true, true);
     },
   },
 };
@@ -416,17 +450,14 @@ const CONDITION_TURN_EFFECTS = {
 /**
  * Conditions that penalize a d100 roll's success chances by a flat amount
  * while active. Shown as an opt-out checkbox (checked by default) in the
- * roll-mode dialog, since most rolls are affected - e.g. Blind, because the
- * vast majority of abilities rely on sight. `ignoreCost`, when set, is
+ * roll-mode dialog, since most rolls are affected (a sight penalty, say,
+ * applies to most abilities). `ignoreCost`, when set, is
  * self-damage taken for unchecking the box instead of just accepting the
- * penalty - e.g. gritting through Burning. Add an entry here for future
- * conditions with the same kind of effect.
+ * penalty. No condition has one at the moment (Blind and Burning used to);
+ * add an entry here for future conditions with this kind of effect.
  * @type {Object<string, {amount: number, label: string, ignoreCost?: number}>}
  */
-const CONDITION_ROLL_PENALTIES = {
-  blind: { amount: 10, label: 'NOQUARTER.Condition.Blind' },
-  burning: { amount: 25, label: 'NOQUARTER.Condition.Burning', ignoreCost: 1 },
-};
+const CONDITION_ROLL_PENALTIES = {};
 
 /**
  * The roll penalties currently active on an actor, keyed by status id.
@@ -461,8 +492,8 @@ export function applyRollPenalty(chances, amount) {
 
 /**
  * Pay what a roll's conditions cost once the roll is confirmed: the
- * self-damage for ignoring a roll penalty instead of taking it (e.g. gritting
- * through Burning's pain rather than accepting its -25), and one stack of
+ * self-damage for ignoring a roll penalty instead of taking it (see
+ * CONDITION_ROLL_PENALTIES), and one stack of
  * each condition used up by being applied to the roll (e.g. Blessed).
  * @param {Actor} actor
  * @param {{cost: number, consumed: string[]}} asked   The result of askRollMode
@@ -505,7 +536,7 @@ export function activeForcedDisadvantage(actor, { ability = false } = {}) {
 
 /**
  * Conditions that force the next roll to be made with advantage, with no
- * opt-out - e.g. Blessed. Unlike the duration conditions, a stack isn't lost
+ * opt-out - e.g. Blessed. Unlike Bleeding, a stack isn't lost
  * at the end of a turn but each time it is applied to a roll (see
  * `applyRollCosts`). Against a forced disadvantage the two cancel out and the
  * roll is made normally; the stack is still used up. Add an entry here for
@@ -527,6 +558,27 @@ export function activeForcedAdvantage(actor) {
   return Object.fromEntries(
     Object.entries(CONDITION_FORCED_ADVANTAGE).filter(([id]) => stackCount(actor, id) > 0)
   );
+}
+
+/**
+ * Whether attacks against the targets the user has picked have advantage:
+ * every one of them is Blinded. With no targets picked, nothing is known
+ * about them and there's no advantage.
+ * @returns {boolean}
+ */
+export function targetsGiveAdvantage() {
+  const targets = [...(game.user?.targets ?? [])];
+  return targets.length > 0 && targets.every((token) => token.actor?.statuses.has('blind'));
+}
+
+/**
+ * Whether an actor is Staggered, so its Greater and Extreme successes count
+ * as Successes (see rollSuccess). A critical success is still critical.
+ * @param {Actor} [actor]
+ * @returns {boolean}
+ */
+export function isStaggered(actor) {
+  return !!actor?.statuses.has('staggered');
 }
 
 const SNAPSHOT_FLAG = 'turnSnapshot';

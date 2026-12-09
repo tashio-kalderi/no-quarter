@@ -1,0 +1,32 @@
+{
+  "_id": "yfsMRxWE5SKivSUO",
+  "name": "Adaptive Form",
+  "type": "spell",
+  "img": "icons/svg/regen.svg",
+  "system": {
+    "description": "<p>You alter the body of yourself or another willing creature you touch to grant it natural physical adaptations. These adaptations may include gills, webbed appendages, enhanced hearing, enhanced smell, a prehensile tail, or other comparable physical features. The creature may return to its original form at any time, ending the effect. Regular success: grants 1 adaptation; greater success: grants up to 2 adaptations; extreme success: grants up to 3 adaptations. The effect lasts 1 hour.</p>",
+    "rank": 3,
+    "ability": "Alter Form",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "9NXQ4E1el9WZcOT4",
+  "sort": 300000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!yfsMRxWE5SKivSUO"
+}

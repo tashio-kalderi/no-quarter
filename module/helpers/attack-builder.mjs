@@ -335,7 +335,7 @@ async function makeAttack(item, attack, uses, ids) {
   // Abilities such as Feint give the roll advantage, like a boon.
   const grants = active.filter((a) => a.system.automation === 'advantage').map((a) => a.name);
   const chances = item.system.chances;
-  const asked = await askRollMode({ label: item.name, chances, actor, ability: true, grants });
+  const asked = await askRollMode({ label: item.name, chances, actor, ability: true, grants, attack: true });
   if (!asked) return false;
 
   // The attack goes ahead: pay the stamina not yet paid for.

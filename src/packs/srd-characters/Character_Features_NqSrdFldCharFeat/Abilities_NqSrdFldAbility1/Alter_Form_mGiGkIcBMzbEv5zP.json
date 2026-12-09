@@ -1,0 +1,54 @@
+{
+  "_id": "mGiGkIcBMzbEv5zP",
+  "name": "Alter Form",
+  "type": "ability",
+  "img": "icons/svg/pawprint.svg",
+  "system": {
+    "description": "<p>You’re able to magically alter the physical form of yourself and other creatures. Each rank you take unlocks more options to choose from.</p><p>Rank 1: Alter Appearance. You physically alter the appearance of yourself or another creature you touch, including facial features, hair, skin color, voice, and other physical characteristics. You cannot change the creature’s body type or substantially alter its size. Clothing and equipment are unaffected. You can end the effect at any time. Regular success: lasts 10 minutes; greater success: lasts 1 hour; extreme success: lasts 8 hours.</p><p>Rank 2: Alter Size. You increase or decrease the physical size of yourself or another creature you touch. The creature’s clothing and equipment change size with it. Its weight changes proportionally, but its stats, health, stamina, and damage remain unchanged. You can end the effect at any time. Regular success: lasts 1 minute, double or halve the creature’s height; greater success: lasts 10 minutes, triple or reduce its height to one-third; extreme success: lasts 1 hour, quadruple or reduce its height to one-quarter.</p><p>Rank 3: Adaptive Form. You alter the body of yourself or another willing creature you touch to grant it natural physical adaptations. These adaptations may include gills, webbed appendages, enhanced hearing, enhanced smell, a prehensile tail, or other comparable physical features. The creature may return to its original form at any time, ending the effect. Regular success: grants 1 adaptation; greater success: grants up to 2 adaptations; extreme success: grants up to 3 adaptations. The effect lasts 1 hour.</p><p>Rank 4: Beast Form. You transform yourself or another willing creature you touch into a nonmagical animal. The creature gains the animal’s natural movement capabilities, senses, and other physical characteristics but retains its stats, abilities, health, wounds, and stamina. Its actions are limited to what its new body is physically capable of performing. The creature may return to its original form at any time, ending the effect. Regular success: lasts 10 minutes; greater success: lasts 1 hour; extreme success: lasts 8 hours.</p>",
+    "actionType": "full",
+    "stats": [
+      "might"
+    ],
+    "basicAttacks": [],
+    "scaling": {
+      "base": null,
+      "step": 0,
+      "mode": "perRank"
+    },
+    "automation": "",
+    "rank": null,
+    "special": false,
+    "minRank": 1,
+    "maxRank": 4,
+    "staminaCost": 2,
+    "effect": "You’re able to magically alter the physical form of yourself and other creatures. Each rank you take unlocks more options to choose from. Rank 1: Alter Appearance. You physically alter the appearance of yourself or another creature you touch, including facial features, hair, skin color, voice, and other physical characteristics. You cannot change the creature’s body type or substantially alter its size. Clothing and equipment are unaffected. You can end the effect at any time. Regular success: lasts 10 minutes; greater success: lasts 1 hour; extreme success: lasts 8 hours. Rank 2: Alter Size. You increase or decrease the physical size of yourself or another creature you touch. The creature’s clothing and equipment change size with it. Its weight changes proportionally, but its stats, health, stamina, and damage remain unchanged. You can end the effect at any time. Regular success: lasts 1 minute, double or halve the creature’s height; greater success: lasts 10 minutes, triple or reduce its height to one-third; extreme success: lasts 1 hour, quadruple or reduce its height to one-quarter. Rank 3: Adaptive Form. You alter the body of yourself or another willing creature you touch to grant it natural physical adaptations. These adaptations may include gills, webbed appendages, enhanced hearing, enhanced smell, a prehensile tail, or other comparable physical features. The creature may return to its original form at any time, ending the effect. Regular success: grants 1 adaptation; greater success: grants up to 2 adaptations; extreme success: grants up to 3 adaptations. The effect lasts 1 hour. Rank 4: Beast Form. You transform yourself or another willing creature you touch into a nonmagical animal. The creature gains the animal’s natural movement capabilities, senses, and other physical characteristics but retains its stats, abilities, health, wounds, and stamina. Its actions are limited to what its new body is physically capable of performing. The creature may return to its original form at any time, ending the effect. Regular success: lasts 10 minutes; greater success: lasts 1 hour; extreme success: lasts 8 hours.",
+    "damage": null,
+    "attacks": 1,
+    "damageType": "",
+    "range": "",
+    "uses": null,
+    "used": 0,
+    "basicKey": "",
+    "attackLimit": "",
+    "spellMode": "rank"
+  },
+  "effects": [],
+  "folder": "NqSrdFldAbility1",
+  "sort": 1900000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!mGiGkIcBMzbEv5zP"
+}

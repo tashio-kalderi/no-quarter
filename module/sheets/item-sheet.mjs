@@ -125,6 +125,8 @@ export class NoQuarterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) 
         }
       }
     }
+    // An empty stamina cost uses the spell's ability's, shown as the placeholder.
+    if (item.type === 'spell') context.spellAbilityCost = item.system.sourceAbility?.system.staminaCost ?? '';
     if (item.type === 'ability') {
       context.chances = item.system.chances;
       // Monster abilities have a damage type, range and uses instead of a stat and rank.

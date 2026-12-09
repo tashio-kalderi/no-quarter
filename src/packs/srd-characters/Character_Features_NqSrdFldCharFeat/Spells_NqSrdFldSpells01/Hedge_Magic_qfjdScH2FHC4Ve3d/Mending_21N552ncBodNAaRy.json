@@ -1,0 +1,32 @@
+{
+  "_id": "21N552ncBodNAaRy",
+  "name": "Mending",
+  "type": "spell",
+  "img": "icons/svg/clockwork.svg",
+  "system": {
+    "description": "<p>You repair breaks, tears, cracks, and other physical damage to a nonmagical object you touch, provided all its necessary pieces are present. This does not restore lost magical properties. Regular success: repairs an object up to 10 lbs.; greater success: repairs an object up to 100 lbs.; extreme success: repairs an object up to 1000 lbs.</p>",
+    "rank": 0,
+    "ability": "Hedge Magic",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "qfjdScH2FHC4Ve3d",
+  "sort": 200000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!21N552ncBodNAaRy"
+}

@@ -66,6 +66,12 @@ export function registerMigrationSettings() {
     type: Boolean,
     default: false,
   });
+  game.settings.register('no-quarter', 'defenseScalingMigrated', {
+    scope: 'world',
+    config: false,
+    type: Boolean,
+    default: false,
+  });
 }
 
 /** Run every migration that's needed. Only the active GM does this. */
@@ -77,6 +83,48 @@ export async function migrateWorld() {
   await migrateBuildMode();
   await migrateAbilityAttackBox();
   await migrateCharacterTokenLink();
+  await migrateDefenseScaling();
+}
+
+/**
+ * Physical Defense and Magic Defense used to give +1 DR per rank. They now
+ * give +1, rising to +2 at rank 3 and +3 at rank 5. Copies taken from the
+ * compendium before that get the new scaling and text once. A copy whose
+ * scaling isn't the old +1 per rank was changed by hand and is left alone.
+ */
+async function migrateDefenseScaling() {
+  if (game.settings.get('no-quarter', 'defenseScalingMigrated')) return;
+  const pack = game.packs.get('no-quarter.srd-characters');
+  if (!pack) return;
+  const sources = new Map();
+  for (const id of ['eHyylraE69HjJqCf', 'rt5IMYSjzpYzFfnG']) {
+    const doc = await pack.getDocument(id);
+    if (doc) sources.set(doc.uuid, doc.system);
+  }
+
+  const updates = (items) =>
+    items
+      .filter((i) => i.type === 'ability' && sources.has(i._stats.compendiumSource))
+      .filter(({ system: { scaling } }) => scaling.base === 1 && scaling.step === 1 && scaling.mode === 'perRank')
+      .map((i) => {
+        const source = sources.get(i._stats.compendiumSource);
+        return {
+          _id: i.id,
+          'system.scaling.mode': source.scaling.mode,
+          'system.effect': source.effect,
+          'system.description': source.description,
+        };
+      });
+  const options = { render: false };
+
+  const worldItems = updates(game.items);
+  if (worldItems.length) await Item.updateDocuments(worldItems, options);
+  for (const actor of game.actors) {
+    const data = updates(actor.items);
+    if (data.length) await actor.updateEmbeddedDocuments('Item', data, options);
+  }
+
+  await game.settings.set('no-quarter', 'defenseScalingMigrated', true);
 }
 
 /**

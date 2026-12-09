@@ -1,38 +1,73 @@
 <section class="tab spells {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
-  <ol class="items-list">
-    {{#each spells as |spells spellLevel|}}
-      <li class="item flexrow items-header">
-        <div class="item-name">
-          {{localize 'NOQUARTER.Item.Spell.SpellLVL' level=spellLevel}}
-        </div>
-        <div class="item-controls">
-          <a class="item-control" data-action="createItem" data-type="spell" data-spell-level="{{spellLevel}}"
-             title="{{localize 'DOCUMENT.Create' type='Spell'}}">
-            <i class="fas fa-plus"></i>
-            {{localize 'NOQUARTER.Item.Spell.AddLVL' level=spellLevel}}
-          </a>
-        </div>
-      </li>
-      {{#each spells as |item|}}
-        <li class="item flexrow draggable" data-item-id="{{item._id}}">
-          <div class="item-name flexrow">
-            <div class="item-image">
-              <a class="rollable" data-action="roll" data-roll-type="item">
-                <img src="{{item.img}}" title="{{item.name}}" width="24" height="24"/>
-              </a>
-            </div>
-            <h4>{{item.name}}</h4>
-          </div>
-          <div class="item-controls">
-            <a class="item-control" data-action="editItem" title="{{localize 'DOCUMENT.Edit' type='spell'}}">
-              <i class="fas fa-edit"></i>
-            </a>
-            <a class="item-control" data-action="deleteItem" title="{{localize 'DOCUMENT.Delete' type='spell'}}">
-              <i class="fas fa-trash"></i>
-            </a>
-          </div>
-        </li>
-      {{/each}}
+  {{!-- Abilities such as Hedge Magic whose spells are still to be picked, or given up, for their rank. --}}
+  {{#each spellChoices as |choice|}}
+  <div class="spell-pending flexrow" data-item-id="{{choice._id}}">
+    <span>{{choice.label}}</span>
+    {{#if @root.editable}}
+    <button type="button" data-action="chooseSpells">
+      <i class="fas fa-wand-sparkles"></i>
+      {{#if (gt choice.pending 0)}}{{localize 'NOQUARTER.Spell.Choose'}}{{else}}{{localize 'NOQUARTER.Spell.Remove'}}{{/if}}
+    </button>
+    {{/if}}
+  </div>
+  {{/each}}
+
+  {{!-- Spells come from abilities: clicking one casts it as its ability, paying its stamina. --}}
+  {{#each spells as |section|}}
+  <ol class="abilities-list spells-list ability-section">
+    <li class="spell-row ability-header">
+      <div class="ability-section-title">{{section.label}}</div>
+      <div>Ability</div>
+      <div>Stat</div>
+      <div class="ability-chances">
+        <span class="chance-label">Reg</span>
+        <span>/</span>
+        <span class="chance-label">Great</span>
+        <span>/</span>
+        <span class="chance-label">Ext</span>
+      </div>
+      <div>Stam</div>
+      <div></div>
+    </li>
+    {{#each section.spells as |spell|}}
+    <li class="item spell-row draggable {{#unless spell.available}}ability-disabled{{/unless}}" data-item-id="{{spell._id}}">
+      <div class="item-name rollable" data-action="roll" data-roll-type="item">
+        <img src="{{spell.img}}" title="{{spell.name}}" width="24" height="24"/>
+        <h4>{{spell.name}}</h4>
+      </div>
+      <div class="spell-ability">{{spell.abilityName}}</div>
+      <div class="ability-stat">
+        {{#each spell.statList as |stat|}}{{#unless @first}} / {{/unless}}<span class="{{#if stat.highest}}highest-stat{{/if}}">{{stat.abbr}}</span>{{else}}-{{/each}}
+      </div>
+      {{#if spell.chances}}
+      <div class="ability-chances rollable" data-action="roll" data-roll-type="item">
+        <input type="text" class="chance-box" value="{{spell.chances.regular}}" readonly tabindex="-1"/>
+        <span>/</span>
+        <input type="text" class="chance-box" value="{{spell.chances.greater}}" readonly tabindex="-1"/>
+        <span>/</span>
+        <input type="text" class="chance-box" value="{{spell.chances.extreme}}" readonly tabindex="-1"/>
+      </div>
+      {{else}}
+      <div class="ability-passive"><span class="ability-disabled-tag" data-tooltip="{{spell.unavailableTooltip}}">{{localize 'NOQUARTER.AbilityRank.DisabledLabel'}}</span></div>
+      {{/if}}
+      <div class="spell-cost">{{spell.cost}}</div>
+      <div class="item-controls">
+        <a class="item-control" data-action="postDescription" data-tooltip="{{localize 'NOQUARTER.Spell.PostDescription'}}">
+          <i class="fas fa-comment"></i>
+        </a>
+        <a class="item-control" data-action="editItem" title="{{localize 'DOCUMENT.Edit' type='spell'}}">
+          <i class="fas fa-edit"></i>
+        </a>
+        {{#if @root.isGM}}
+        <a class="item-control" data-action="deleteItem" title="{{localize 'DOCUMENT.Delete' type='spell'}}">
+          <i class="fas fa-trash"></i>
+        </a>
+        {{/if}}
+      </div>
+    </li>
     {{/each}}
   </ol>
+  {{else}}
+  <p class="spells-empty">{{localize 'NOQUARTER.Spell.None'}}</p>
+  {{/each}}
 </section>

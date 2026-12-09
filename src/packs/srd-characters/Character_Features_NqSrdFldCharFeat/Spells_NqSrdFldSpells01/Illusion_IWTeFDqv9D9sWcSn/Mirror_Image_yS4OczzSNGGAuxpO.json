@@ -1,0 +1,32 @@
+{
+  "_id": "yS4OczzSNGGAuxpO",
+  "name": "Mirror Image",
+  "type": "spell",
+  "img": "icons/svg/statue.svg",
+  "system": {
+    "description": "<p>You create illusory duplicates of yourself that mimic your movements. Whenever an attack would hit you, it instead hits and destroys one of your duplicates. The duplicates last 1 minute or until destroyed. Regular success: creates 1 duplicate; greater success: creates 3 duplicates; extreme success: creates 5 duplicates.</p>",
+    "rank": 3,
+    "ability": "Illusion",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "IWTeFDqv9D9sWcSn",
+  "sort": 300000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!yS4OczzSNGGAuxpO"
+}

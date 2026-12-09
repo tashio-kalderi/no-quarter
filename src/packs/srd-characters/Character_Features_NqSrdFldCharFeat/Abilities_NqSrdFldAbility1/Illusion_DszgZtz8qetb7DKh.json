@@ -1,0 +1,54 @@
+{
+  "_id": "DszgZtz8qetb7DKh",
+  "name": "Illusion",
+  "type": "ability",
+  "img": "icons/svg/invisible.svg",
+  "system": {
+    "description": "<p>You’re able to create magical illusions that deceive the senses of other creatures. Each rank you take unlocks more options to choose from.</p><p>Rank 1: Minor Illusion. You create a stationary image or sound at a location within 30 feet of you. The image cannot be larger than a 5-foot cube. Physical interaction with the image reveals it to be an illusion. Regular success: lasts 1 minute; greater success: lasts 10 minutes, illusion can incorporate both sight and sound; extreme success: lasts 1 hour.</p><p>Rank 2: Disguise. You alter the physical appearance of yourself or another creature you touch, including clothing and equipment. The illusion cannot change the creature’s body type or substantially alter its size. Physical interaction with the creature may reveal the illusion. Regular success: lasts 10 minutes; greater success: lasts 1 hour; extreme success: lasts 8 hours.</p><p>Rank 3: Mirror Image. You create illusory duplicates of yourself that mimic your movements. Whenever an attack would hit you, it instead hits and destroys one of your duplicates. The duplicates last 1 minute or until destroyed. Regular success: creates 1 duplicate; greater success: creates 3 duplicates; extreme success: creates 5 duplicates.</p><p>Rank 4: Invisibility. You render yourself or another creature you touch invisible, including any equipment the creature is wearing or carrying. The invisibility ends early if the creature makes an attack or uses an ability that costs stamina. Regular success: affects 1 creature and lasts 1 minute; greater success: affects up to 3 creatures and lasts 10 minutes; extreme success: affects up to 6 creatures and lasts 1 hour.</p><p>Rank 5: Major Illusion. You create an illusion at a location within 100 feet of you that can incorporate images, sounds, smells, and temperature. You can cause the illusion to move and behave as you wish for its duration. The illusion cannot physically harm or impede creatures, and physical interaction reveals it to be an illusion. Regular success: fills up to a 10-foot cube and lasts 1 minute; greater success: fills up to a 30-foot cube and lasts 10 minutes; extreme success: fills up to a 60-foot cube and lasts 1 hour.</p>",
+    "actionType": "full",
+    "stats": [
+      "personality"
+    ],
+    "basicAttacks": [],
+    "scaling": {
+      "base": null,
+      "step": 0,
+      "mode": "perRank"
+    },
+    "automation": "",
+    "rank": null,
+    "special": false,
+    "minRank": 1,
+    "maxRank": 5,
+    "staminaCost": 2,
+    "effect": "You’re able to create magical illusions that deceive the senses of other creatures. Each rank you take unlocks more options to choose from. Rank 1: Minor Illusion. You create a stationary image or sound at a location within 30 feet of you. The image cannot be larger than a 5-foot cube. Physical interaction with the image reveals it to be an illusion. Regular success: lasts 1 minute; greater success: lasts 10 minutes, illusion can incorporate both sight and sound; extreme success: lasts 1 hour. Rank 2: Disguise. You alter the physical appearance of yourself or another creature you touch, including clothing and equipment. The illusion cannot change the creature’s body type or substantially alter its size. Physical interaction with the creature may reveal the illusion. Regular success: lasts 10 minutes; greater success: lasts 1 hour; extreme success: lasts 8 hours. Rank 3: Mirror Image. You create illusory duplicates of yourself that mimic your movements. Whenever an attack would hit you, it instead hits and destroys one of your duplicates. The duplicates last 1 minute or until destroyed. Regular success: creates 1 duplicate; greater success: creates 3 duplicates; extreme success: creates 5 duplicates. Rank 4: Invisibility. You render yourself or another creature you touch invisible, including any equipment the creature is wearing or carrying. The invisibility ends early if the creature makes an attack or uses an ability that costs stamina. Regular success: affects 1 creature and lasts 1 minute; greater success: affects up to 3 creatures and lasts 10 minutes; extreme success: affects up to 6 creatures and lasts 1 hour. Rank 5: Major Illusion. You create an illusion at a location within 100 feet of you that can incorporate images, sounds, smells, and temperature. You can cause the illusion to move and behave as you wish for its duration. The illusion cannot physically harm or impede creatures, and physical interaction reveals it to be an illusion. Regular success: fills up to a 10-foot cube and lasts 1 minute; greater success: fills up to a 30-foot cube and lasts 10 minutes; extreme success: fills up to a 60-foot cube and lasts 1 hour.",
+    "damage": null,
+    "attacks": 1,
+    "damageType": "",
+    "range": "",
+    "uses": null,
+    "used": 0,
+    "basicKey": "",
+    "attackLimit": "",
+    "spellMode": "rank"
+  },
+  "effects": [],
+  "folder": "NqSrdFldAbility1",
+  "sort": 2200000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!DszgZtz8qetb7DKh"
+}

@@ -1,0 +1,32 @@
+{
+  "_id": "8rj12e7oE4vxOu4j",
+  "name": "Major Illusion",
+  "type": "spell",
+  "img": "icons/svg/aura.svg",
+  "system": {
+    "description": "<p>You create an illusion at a location within 100 feet of you that can incorporate images, sounds, smells, and temperature. You can cause the illusion to move and behave as you wish for its duration. The illusion cannot physically harm or impede creatures, and physical interaction reveals it to be an illusion. Regular success: fills up to a 10-foot cube and lasts 1 minute; greater success: fills up to a 30-foot cube and lasts 10 minutes; extreme success: fills up to a 60-foot cube and lasts 1 hour.</p>",
+    "rank": 5,
+    "ability": "Illusion",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "IWTeFDqv9D9sWcSn",
+  "sort": 500000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!8rj12e7oE4vxOu4j"
+}

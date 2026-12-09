@@ -127,6 +127,17 @@
       </div>
       {{/if}}
     </div>
+    {{!-- Spells this ability gives a character as it ranks up (Alter Form, Hedge Magic). --}}
+    {{#if (eq system.actionType "full")}}
+    <div class="grid grid-2col">
+      <div class="grid-span-1">
+        <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.SpellMode.hint'}}">{{localize 'NOQUARTER.SpellMode.label'}}</label>
+        <select name="system.spellMode" {{#if buildLocked}}disabled{{/if}}>
+          {{selectOptions config.spellModes selected=system.spellMode localize=true}}
+        </select>
+      </div>
+    </div>
+    {{/if}}
     <div class="grid grid-2col">
       <div class="grid-span-1">
         <label class="resource-label">{{localize 'NOQUARTER.Automation.label'}}</label>

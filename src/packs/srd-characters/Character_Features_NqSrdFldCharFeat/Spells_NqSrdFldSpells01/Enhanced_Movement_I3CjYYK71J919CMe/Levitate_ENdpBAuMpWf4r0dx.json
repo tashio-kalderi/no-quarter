@@ -1,0 +1,32 @@
+{
+  "_id": "ENdpBAuMpWf4r0dx",
+  "name": "Levitate",
+  "type": "spell",
+  "img": "icons/svg/levels.svg",
+  "system": {
+    "description": "<p>You can levitate yourself or another creature up or down 30 feet per round for the next minute. Regular success: affects a creature up to 300 lbs.; greater success: affects a creature up to 1000 lbs.; extreme success: affects a creature up to 5000 lbs.</p>",
+    "rank": 2,
+    "ability": "Enhanced Movement",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "I3CjYYK71J919CMe",
+  "sort": 200000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!ENdpBAuMpWf4r0dx"
+}

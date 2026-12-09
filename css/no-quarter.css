@@ -329,6 +329,41 @@
   font-weight: bold;
 }
 
+.no-quarter-roll .roll-staggered {
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+.no-quarter-condition-checks .nq-condition-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.no-quarter-condition-checks .nq-condition-check .nq-condition-check-name {
+  flex: 1;
+  font-weight: bold;
+}
+.no-quarter-condition-checks .nq-condition-check .nq-condition-check-button {
+  flex: 0 0 auto;
+  width: auto;
+  line-height: 1.6;
+  padding: 0 6px;
+}
+
+.spell-picker .spell-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.spell-picker .spell-choices .spell-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Combat tracker */
 .combat-sidebar .turn-tracker {
   flex: 1;
@@ -976,6 +1011,49 @@
   white-space: nowrap;
   padding: 0 4px;
 }
+.no-quarter .spells-list .spell-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 3.6rem 8.3rem 3rem 4.6rem;
+  align-items: center;
+  column-gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+.no-quarter .spells-list .spell-row .item-name {
+  cursor: pointer;
+}
+.no-quarter .spells-list .spell-row .spell-ability {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.no-quarter .spells-list .spell-row .spell-cost {
+  text-align: center;
+}
+.no-quarter .spells-list .spell-row > :nth-child(3),
+.no-quarter .spells-list .ability-header > :nth-child(5) {
+  text-align: center;
+}
+.no-quarter .spells-list.ability-section + .ability-section {
+  margin-top: 10px;
+}
+.no-quarter .spell-pending {
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 4px 8px;
+  border: 1px solid rgba(120, 60, 0, 0.6);
+  border-radius: 4px;
+  background: rgba(255, 170, 0, 0.18);
+}
+.no-quarter .spell-pending button {
+  flex: none;
+  width: auto;
+}
+.no-quarter .spells-empty {
+  font-style: italic;
+  opacity: 0.7;
+}
 .no-quarter .build-enter {
   flex: none;
   margin-left: 4px;
@@ -1331,6 +1409,18 @@
   flex: 0 0 200px;
   padding: 0 8px;
 }
+.no-quarter .item-rarity {
+  flex: 0 0 90px;
+}
+.no-quarter .item-uses,
+.no-quarter .item-quantity {
+  flex: 0 0 60px;
+}
+.no-quarter .uses-separator {
+  flex: 0 0 16px;
+  text-align: center;
+  line-height: var(--input-height, 26px);
+}
 .no-quarter .effects .item .effect-source,
 .no-quarter .effects .item .effect-duration,
 .no-quarter .effects .item .effect-controls {
@@ -1341,6 +1431,28 @@
 }
 .no-quarter .effects .item .effect-controls {
   border: none;
+}
+.no-quarter .effects .nq-condition-help {
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.no-quarter .effects .nq-condition-help button {
+  flex: 0 0 auto;
+  width: auto;
+}
+.no-quarter .effects .nq-condition-check-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin-left: 6px;
+}
+.no-quarter .effects .nq-condition-check-buttons button {
+  width: auto;
+  line-height: 1.4;
+  padding: 0 6px;
+  font-size: 11px;
 }
 .no-quarter img[src^="icons/svg/"]:not([src$="mystery-man.svg"]),
 .no-quarter img[src*="/icons/svg/"]:not([src$="mystery-man.svg"]) {

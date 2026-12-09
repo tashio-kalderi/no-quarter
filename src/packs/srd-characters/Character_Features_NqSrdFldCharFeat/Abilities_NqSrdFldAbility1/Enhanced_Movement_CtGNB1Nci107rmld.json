@@ -1,0 +1,54 @@
+{
+  "_id": "CtGNB1Nci107rmld",
+  "name": "Enhanced Movement",
+  "type": "ability",
+  "img": "icons/svg/wingfoot.svg",
+  "system": {
+    "description": "<p>You’re able to move in ways that defy ordinary physics for your body type. Each rank you take unlocks more options to choose from.</p><p>Rank 1: Spider Climb. You or another creature gains the ability to climb on vertical surfaces and ceilings like a spider. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour.</p><p>Rank 2: Levitate. You can levitate yourself or another creature up or down 30 feet per round for the next minute. Regular success: affects a creature up to 300 lbs.; greater success: affects a creature up to 1000 lbs.; extreme success: affects a creature up to 5000 lbs.</p><p>Rank 3: Flight. You or another creature weighing a maximum of 300 lbs. can fly and hover in the air. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour.</p><p>Rank 4: Gaseous Form. You or another creature can transform back and forth from your regular form into a mist capable of passing through small openings. While in mist form, you have physical and magical DR 5, and your actions are limited to what a misty body could perform. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour.</p><p>Rank 5: Teleport. You or another creature you can see teleports to an unoccupied spot you can see. Regular success: affects 1 creature, teleportation range 30 feet; greater success: affects up to 3 creatures, teleportation range 150 feet; extreme success: affects up to 6 creatures, teleportation range 500 feet.</p>",
+    "actionType": "full",
+    "stats": [
+      "agility"
+    ],
+    "basicAttacks": [],
+    "scaling": {
+      "base": null,
+      "step": 0,
+      "mode": "perRank"
+    },
+    "automation": "",
+    "rank": null,
+    "special": false,
+    "minRank": 1,
+    "maxRank": 5,
+    "staminaCost": 2,
+    "effect": "You’re able to move in ways that defy ordinary physics for your body type. Each rank you take unlocks more options to choose from. Rank 1: Spider Climb. You or another creature gains the ability to climb on vertical surfaces and ceilings like a spider. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour. Rank 2: Levitate. You can levitate yourself or another creature up or down 30 feet per round for the next minute. Regular success: affects a creature up to 300 lbs.; greater success: affects a creature up to 1000 lbs.; extreme success: affects a creature up to 5000 lbs. Rank 3: Flight. You or another creature weighing a maximum of 300 lbs. can fly and hover in the air. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour. Rank 4: Gaseous Form. You or another creature can transform back and forth from your regular form into a mist capable of passing through small openings. While in mist form, you have physical and magical DR 5, and your actions are limited to what a misty body could perform. Regular success: lasts 1 minute; greater success: lasts 10 minutes; extreme success: lasts 1 hour. Rank 5: Teleport. You or another creature you can see teleports to an unoccupied spot you can see. Regular success: affects 1 creature, teleportation range 30 feet; greater success: affects up to 3 creatures, teleportation range 150 feet; extreme success: affects up to 6 creatures, teleportation range 500 feet.",
+    "damage": null,
+    "attacks": 1,
+    "damageType": "",
+    "range": "",
+    "uses": null,
+    "used": 0,
+    "basicKey": "",
+    "attackLimit": "",
+    "spellMode": "rank"
+  },
+  "effects": [],
+  "folder": "NqSrdFldAbility1",
+  "sort": 2000000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!CtGNB1Nci107rmld"
+}

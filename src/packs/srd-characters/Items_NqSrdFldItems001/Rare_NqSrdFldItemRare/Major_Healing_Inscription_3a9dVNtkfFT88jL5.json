@@ -1,0 +1,37 @@
+{
+  "_id": "3a9dVNtkfFT88jL5",
+  "name": "Major Healing Inscription",
+  "type": "item",
+  "img": "icons/sundries/scrolls/scroll-runed-white.webp",
+  "system": {
+    "description": "<p>You may use an action to remove 3 wounds from yourself or another. This inscription has 3 uses.</p>",
+    "quantity": 1,
+    "weight": 0,
+    "formula": "",
+    "rarity": "rare",
+    "uses": {
+      "value": 3,
+      "max": 3
+    },
+    "healWounds": 3
+  },
+  "effects": [],
+  "folder": "NqSrdFldItemRare",
+  "sort": 100000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!3a9dVNtkfFT88jL5"
+}

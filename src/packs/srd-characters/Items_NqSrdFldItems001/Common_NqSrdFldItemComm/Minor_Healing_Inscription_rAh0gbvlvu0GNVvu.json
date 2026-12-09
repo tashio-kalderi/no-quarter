@@ -1,0 +1,37 @@
+{
+  "_id": "rAh0gbvlvu0GNVvu",
+  "name": "Minor Healing Inscription",
+  "type": "item",
+  "img": "icons/sundries/scrolls/scroll-runed-brown-purple.webp",
+  "system": {
+    "description": "<p>You may use an action to remove 1 wound from yourself or another. This inscription has 3 uses.</p>",
+    "quantity": 1,
+    "weight": 0,
+    "formula": "",
+    "rarity": "common",
+    "uses": {
+      "value": 3,
+      "max": 3
+    },
+    "healWounds": 1
+  },
+  "effects": [],
+  "folder": "NqSrdFldItemComm",
+  "sort": 100000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!rAh0gbvlvu0GNVvu"
+}

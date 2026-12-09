@@ -1,0 +1,23 @@
+{
+  "_id": "IWTeFDqv9D9sWcSn",
+  "name": "Illusion",
+  "type": "Item",
+  "folder": "NqSrdFldSpells01",
+  "sorting": "a",
+  "sort": 400000,
+  "color": null,
+  "description": "",
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!folders!IWTeFDqv9D9sWcSn"
+}

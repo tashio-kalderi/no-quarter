@@ -1,20 +1,27 @@
 <section class="tab attributes {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
-  <div class="resource">
-    <label class="resource-label">Roll Formula:</label>
-    <span>{{system.formula}}</span>
-    <div class="grid grid-4col">
-      <div class="grid-span-1">
-        <label class="resource-label">Number of Dice</label>
-        <input type="text" name="system.roll.diceNum" value="{{system.roll.diceNum}}" data-dtype="Number"/>
+  <div class="grid grid-4col">
+    <div class="grid-span-2">
+      <label class="resource-label">{{localize 'NOQUARTER.Rarity.label'}}</label>
+      <select name="system.rarity">
+        {{selectOptions config.rarities selected=system.rarity blank="" localize=true}}
+      </select>
+    </div>
+    <div class="grid-span-2">
+      <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.ItemUse.HealWoundsHint'}}">{{localize 'NOQUARTER.ItemUse.HealWounds'}}</label>
+      <input type="number" name="system.healWounds" value="{{system.healWounds}}" min="0" step="1"/>
+    </div>
+    {{!-- A charged item spends a use each time it's used; a maximum of 0 isn't charged. --}}
+    <div class="grid-span-2">
+      <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.ItemUse.UsesHint'}}">{{localize 'NOQUARTER.ItemUse.Uses'}}</label>
+      <div class="flexrow">
+        <input type="number" name="system.uses.value" value="{{system.uses.value}}" min="0" step="1"/>
+        <span class="uses-separator">/</span>
+        <input type="number" name="system.uses.max" value="{{system.uses.max}}" min="0" step="1"/>
       </div>
-      <div class="grid-span-1">
-        <label class="resource-label">Die Size</label>
-        <input type="text" name="system.roll.diceSize" value="{{system.roll.diceSize}}" data-dtype="String"/>
-      </div>
-      <div class="grid-span-2">
-        <label class="resource-label">Roll Modifier</label>
-        <input type="text" name="system.roll.diceBonus" value="{{system.roll.diceBonus}}" data-dtype="String"/>
-      </div>
+    </div>
+    <div class="grid-span-2">
+      <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.ItemUse.FormulaHint'}}">{{localize 'NOQUARTER.ItemUse.Formula'}}</label>
+      <input type="text" name="system.formula" value="{{system.formula}}"/>
     </div>
   </div>
 </section>

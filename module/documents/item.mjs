@@ -1,11 +1,13 @@
 import { askRollMode, attackRolls, rollSuccess } from '../helpers/success.mjs';
 import { applyRollPenalty, applyRollCosts } from '../helpers/conditions.mjs';
-import { basicDamageType, parseConditions } from '../helpers/damage.mjs';
+import { basicDamageType, parseConditions, statusList } from '../helpers/damage.mjs';
 import { formatRange } from '../helpers/range.mjs';
 import { checkItemCreate, checkItemDelete, checkItemUpdate } from '../helpers/build-mode.mjs';
 import { rankableAbilities } from '../helpers/racial-skills.mjs';
 import { racialSkillChoice } from '../helpers/progression.mjs';
 import { attackWithBox } from '../helpers/attack-builder.mjs';
+import { abilitySpells, postSpell, spellNote, spellTag, syncSpells } from '../helpers/spells.mjs';
+import { useItem } from '../helpers/items.mjs';
 
 /**
  * Extend the basic Item with some very simple modifications.
@@ -161,6 +163,17 @@ export class NoQuarterItem extends Item {
       }
     }
 
+    // An ability's spells follow its rank (see _onUpdate). Sheets send every
+    // field, so only a real change counts.
+    const spellMode = foundry.utils.getProperty(changes, 'system.spellMode');
+    if (
+      this.type === 'ability' &&
+      ((rank !== undefined && (rank ?? 0) !== (this.system.rank ?? 0)) ||
+        (spellMode !== undefined && spellMode !== this.system.spellMode))
+    ) {
+      options.noQuarterSpellSync = true;
+    }
+
     const range = foundry.utils.getProperty(changes, 'system.range');
     if (typeof range === 'string') foundry.utils.setProperty(changes, 'system.range', formatRange(range));
 
@@ -177,6 +190,8 @@ export class NoQuarterItem extends Item {
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
     if (userId !== game.user.id || !this.actor) return;
+    // An ability's spells follow its rank (see helpers/spells.mjs).
+    if (options.noQuarterSpellSync) syncSpells(this);
     if (options.noQuarterAbilityMoved) this.#moveAbilityRank(options.noQuarterAbilityMoved);
     const moved = options.noQuarterStatMoved;
     if (!moved) return;
@@ -185,6 +200,27 @@ export class NoQuarterItem extends Item {
     if (moved.from) changes[`system.stats.${moved.from}.value`] = Math.max(0, (stats[moved.from]?.value ?? 0) - 1);
     if (moved.to) changes[`system.stats.${moved.to}.value`] = (stats[moved.to]?.value ?? 0) + 1;
     this.actor.update(changes, { noQuarterRacialStat: true });
+  }
+
+  /**
+   * A character's ability taken at a rank gets its spells.
+   * @override
+   */
+  _onCreate(data, options, userId) {
+    super._onCreate(data, options, userId);
+    if (userId !== game.user.id || this.type !== 'ability' || !this.system.spellMode) return;
+    if ((this.system.rank ?? 0) >= 1) syncSpells(this);
+  }
+
+  /**
+   * A character's ability takes the spells it gave with it.
+   * @override
+   */
+  _onDelete(options, userId) {
+    super._onDelete(options, userId);
+    if (userId !== game.user.id || this.type !== 'ability' || !this.actor) return;
+    const spells = abilitySpells(this).map((i) => i.id);
+    if (spells.length) this.actor.deleteEmbeddedDocuments('Item', spells);
   }
 
   /**
@@ -281,6 +317,29 @@ export class NoQuarterItem extends Item {
   }
 
   /**
+   * Cast a spell: roll its ability as a full action, paying the spell's
+   * stamina cost. A spell without a usable ability, or above the ability's
+   * rank, can't be cast; one with no ability on the character is posted instead.
+   * @returns {Promise<ChatMessage|void>}
+   */
+  async #castSpell() {
+    const ability = this.system.sourceAbility;
+    if (!ability) return postSpell(this);
+    if (!this.system.available) {
+      return ui.notifications.warn(
+        game.i18n.format('NOQUARTER.Spell.Unavailable', { name: this.name, ability: ability.name, rank: Math.max(1, this.system.rank) })
+      );
+    }
+    if (ability.system.actionType !== 'full' || !ability.system.chances) return postSpell(this);
+    return ability.roll({ spell: this });
+  }
+
+  /** Post the item's description to chat without using it; see helpers/spells.mjs. */
+  async postDescription() {
+    if (this.type === 'spell') return postSpell(this);
+  }
+
+  /**
    * Prepare a data object which defines the data schema used by dice roll commands against this Item
    * @override
    */
@@ -302,8 +361,14 @@ export class NoQuarterItem extends Item {
    * @param {Event} event   The originating click event
    * @private
    */
-  async roll() {
+  async roll({ spell } = {}) {
     const item = this;
+
+    // A spell is cast as its ability, at the ability's stat and rank.
+    if (item.type === 'spell') return item.#castSpell();
+
+    // A charged item, such as a healing inscription, spends a use.
+    if (item.type === 'item' && item.system.charged) return useItem(item);
 
     // Abilities roll d100 against their success chances.
     if (item.type === 'ability') {
@@ -329,7 +394,7 @@ export class NoQuarterItem extends Item {
         );
       }
       // A character's basic attack first asks which supplemental abilities go on it.
-      if (item.system.basicKey && item.actor?.type === 'character') return attackWithBox(item);
+      if (!spell && item.system.basicKey && item.actor?.type === 'character') return attackWithBox(item);
 
       const isMonster = item.actor?.type === 'npc';
 
@@ -349,10 +414,13 @@ export class NoQuarterItem extends Item {
       const tag = isMonster
         ? [typeKey ? game.i18n.localize(typeKey) : '', item.system.range].filter(Boolean).join(', ')
         : undefined;
-      const note = item.system.effectNote || undefined;
+      // A spell shows its own name, ability and description instead of the ability's.
+      const label = spell ? spell.name : item.name;
+      const note = (spell ? spellNote(spell) : item.system.effectNote) || undefined;
+      const spellTagText = spell ? spellTag(spell) : undefined;
 
       // A character's full action pays its stamina cost when the roll goes ahead.
-      const cost = item.actor?.type === 'character' ? (item.system.staminaCost ?? 0) : 0;
+      const cost = item.actor?.type === 'character' ? (spell ? spell.system.cost : (item.system.staminaCost ?? 0)) : 0;
       const enough = () => {
         const stamina = item.actor.system.stamina?.value ?? 0;
         if (cost <= stamina) return true;
@@ -363,11 +431,13 @@ export class NoQuarterItem extends Item {
 
       // Ask how the roll is made; closing the dialog cancels it without using up a use.
       const asked = await askRollMode({
-        label: item.name,
+        label,
         chances: item.system.chances,
         tag,
         actor: item.actor,
         ability: true,
+        // A monster ability that deals damage is an attack, with advantage against Blinded targets.
+        attack: isMonster && item.system.damage != null,
       });
       if (!asked) return;
       if (cost) {
@@ -384,7 +454,7 @@ export class NoQuarterItem extends Item {
         note,
         tag,
         modes: attacks.modes,
-        label: item.name,
+        label,
         chances: applyRollPenalty(item.system.chances, asked.penalty),
         // A character's own abilities have no damage value, only the basic
         // ones, which add the bonuses from abilities such as Increase Damage.
@@ -392,9 +462,14 @@ export class NoQuarterItem extends Item {
         damageType: isMonster ? item.system.damageType : basicDamageType(item.system.basicKey),
         // Conditions are read from a monster ability's effect text, such as "Poisoned for 1d4 turns".
         // A character's full action such as Skill Boost inflicts its own on a success.
-        conditions: isMonster ? parseConditions(item.system.effect) : (degree, chances) => item.system.actionConditions(degree, chances),
-        targets: item.system.inflictsOnSuccess ? item.system.targetCount : undefined,
-        details: cost ? [game.i18n.format('NOQUARTER.Chat.StaminaPaid', { cost })] : [],
+        // A spell's effect is its description; it doesn't inflict its ability's condition.
+        conditions: isMonster
+          ? parseConditions(item.system.effect)
+          : spell
+            ? undefined
+            : (degree, chances) => item.system.actionConditions(degree, chances),
+        targets: !spell && item.system.inflictsOnSuccess ? item.system.targetCount : undefined,
+        details: [spellTagText, cost ? game.i18n.format('NOQUARTER.Chat.StaminaPaid', { cost }) : ''].filter(Boolean),
       });
     }
 

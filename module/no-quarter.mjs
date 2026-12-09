@@ -17,6 +17,8 @@ import { registerTurnOrder, registerTurnReferee } from './helpers/turns.mjs';
 import { registerMovementRuler } from './helpers/movement-ruler.mjs';
 import { registerVision } from './helpers/vision.mjs';
 import { registerHits } from './helpers/damage.mjs';
+import { registerConditionChecks } from './helpers/condition-checks.mjs';
+import { registerItemUse } from './helpers/items.mjs';
 import { registerAttackBox } from './helpers/attack-builder.mjs';
 import { migrateWorld, registerMigrationSettings } from './helpers/migrations.mjs';
 import { registerProgressionSettings } from './helpers/progression.mjs';
@@ -74,6 +76,11 @@ Hooks.once('init', function () {
   // apply its damage and conditions, see helpers/damage.mjs.
   registerHits();
   registerAttackBox();
+
+  // Most conditions end with a stat check made by the creature or someone
+  // helping it, see helpers/condition-checks.mjs.
+  registerConditionChecks();
+  registerItemUse();
 
   // Define custom Document and DataModel classes.
   // The types themselves are declared under `documentTypes` in system.json.

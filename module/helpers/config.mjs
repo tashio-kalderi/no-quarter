@@ -19,6 +19,19 @@ NOQUARTER.statAbbreviations = {
 };
 
 /**
+ * How common an item is, from most to least. The SRD compendium groups its
+ * items in a folder for each.
+ * @type {Object}
+ */
+NOQUARTER.rarities = {
+  common: 'NOQUARTER.Rarity.common',
+  uncommon: 'NOQUARTER.Rarity.uncommon',
+  rare: 'NOQUARTER.Rarity.rare',
+  veryRare: 'NOQUARTER.Rarity.veryRare',
+  legendary: 'NOQUARTER.Rarity.legendary',
+};
+
+/**
  * Success chance rules. Rolls are d100 and succeed on a result equal to or
  * lower than the chance. Regular is `base + step` per rank; Greater is half
  * of Regular and Extreme is half of Greater, once the required rank is reached.
@@ -127,6 +140,19 @@ NOQUARTER.abilityAutomations = {
   condition: 'NOQUARTER.Automation.condition',
   advantage: 'NOQUARTER.Automation.advantage',
   extraAttacks: 'NOQUARTER.Automation.extraAttacks',
+};
+
+/**
+ * How an ability gives a character its spells (see helpers/spells.mjs):
+ * "rank" adds every spell of the ability up to its rank (Alter Form), and
+ * "choice" lets the player pick one of its spells per rank (Hedge Magic).
+ * Blank for an ability without spells.
+ * @type {Object}
+ */
+NOQUARTER.spellModes = {
+  '': 'NOQUARTER.SpellMode.none',
+  rank: 'NOQUARTER.SpellMode.rank',
+  choice: 'NOQUARTER.SpellMode.choice',
 };
 
 /**

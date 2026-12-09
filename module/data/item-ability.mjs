@@ -57,6 +57,13 @@ export default class NoQuarterAbility extends NoQuarterItemBase {
     // A fixed number of stacks on a critical success (Skill Boost: 5), in place
     // of the usual bonus. Empty uses the bonus.
     schema.critStacks = new fields.NumberField({ required: true, nullable: true, integer: true, initial: null, min: 1 });
+    // How the ability gives a character its spells; see NOQUARTER.spellModes.
+    schema.spellMode = new fields.StringField({
+      required: true,
+      blank: true,
+      choices: ['', ...Object.keys(NOQUARTER.spellModes)],
+      initial: '',
+    });
     // What's done with the scaling value automatically; see NOQUARTER.abilityAutomations.
     schema.automation = new fields.StringField({
       required: true,

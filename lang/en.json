@@ -225,6 +225,8 @@
       "ForcedAdvantage": "{condition} grants this roll advantage (uses 1 stack).",
       "BoonAdvantage": "{boon} grants this roll advantage.",
       "AbilityAdvantage": "{ability} grants this roll advantage.",
+      "BlindTargets": "Blinded targets",
+      "BlindTargetsAdvantage": "Every target is Blinded, so this attack has advantage.",
       "Cancelled": "{advantage} and {disadvantage} cancel each other out, so this roll is made normally.",
       "CancelledStack": "{condition} still uses 1 stack.",
       "IgnoreCost": "(unchecking deals {cost} damage)"
@@ -262,7 +264,8 @@
       "WoundOne": "rolled {roll}, 1 wound",
       "WoundMany": "rolled {roll}, {count} wounds",
       "Damage": "Damage",
-      "Attack": "Attack {number}"
+      "Attack": "Attack {number}",
+      "Staggered": "Rolled a {degree}, but Staggered makes it a Success."
     },
     "Hit": {
       "Inflicts": "Inflicts",
@@ -280,7 +283,21 @@
       "Stays": "Gains {condition}, but already has {current}, so it stays at {current}",
       "AlreadyHas": "Already has {condition}",
       "IgnoresDr": "Ignores {value} DR ({sources})",
-      "DrIgnored": "{value} {label} ignored"
+      "DrIgnored": "{value} {label} ignored",
+      "VulnerabilityAdded": "{value} Vulnerability"
+    },
+    "ConditionCheck": {
+      "Label": "{stat} check to end {condition} on {name}",
+      "LabelLower": "{stat} check to lower {condition} on {name}",
+      "Gone": "{name} no longer has {condition}.",
+      "Ended": "{condition} ends on {name}.",
+      "Lowered": "{name}'s {condition} drops to {value}.",
+      "CardTitle": "{name}'s conditions",
+      "CardHint": "Use an action to make a check that ends a condition. Select the token making the check first, or it's made by your own character.",
+      "NoRoller": "Select the token making the check, or have a character assigned to you.",
+      "SheetHint": "Click a stat next to a condition to make the check yourself, or post the conditions to chat so someone else can.",
+      "Post": "Post to chat",
+      "ButtonHint": "Use an action to make a {stat} check to end this"
     },
     "AttackBox": {
       "Attack": "Attack",
@@ -338,6 +355,62 @@
       "One": "1 target",
       "Many": "{count} targets"
     },
+    "Spell": {
+      "RankSection": "Rank {rank} Spells",
+      "RankTag": "rank {rank}",
+      "Ability": "Ability",
+      "AbilityHint": "The name of the ability this spell comes from. A character casts it as that ability, at its stat and rank, and the ability adds the spell as it ranks up.",
+      "Rank": "Rank",
+      "RankHint": "The ability rank the spell unlocks at, 0 to 5. A spell without a rank, such as one picked with Hedge Magic, is rank 0.",
+      "StaminaHint": "Leave empty to use the ability's stamina cost.",
+      "PostDescription": "Post the description to chat without casting",
+      "Unavailable": "{name} needs {ability} at rank {rank} or higher.",
+      "NoAbility": "The character doesn't have this spell's ability.",
+      "None": "No spells. Abilities such as Alter Form and Hedge Magic add spells here as they rank up.",
+      "Choose": "Choose spells",
+      "Remove": "Remove spells",
+      "ChoosePrompt": "{name} unlocks a spell. Choose up to {count}.",
+      "RemovePrompt": "{name} has lost a rank. Choose {count} spell(s) to remove.",
+      "PendingAdd": "{name}: {count} spell(s) to choose.",
+      "PendingRemove": "{name}: {count} spell(s) to remove."
+    },
+    "Rarity": {
+      "label": "Rarity",
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "veryRare": "Very Rare",
+      "legendary": "Legendary"
+    },
+    "ItemUse": {
+      "Uses": "Uses",
+      "UsesHint": "Uses left and the maximum. Each use takes an action. When the last use is spent, one of the item is used up. A maximum of 0 means the item isn't charged.",
+      "Quantity": "Qty",
+      "HealWounds": "Removes Wounds",
+      "HealWoundsHint": "How many wounds using the item removes from the creature it's used on.",
+      "Formula": "Roll Formula",
+      "FormulaHint": "For an item without uses: a dice formula rolled when it's clicked on the sheet.",
+      "Use": "Use",
+      "Self": "{name} (yourself)",
+      "Choose": "Use {name} on:",
+      "TargetHint": "Target a token to use it on another creature.",
+      "NoWounds": "{name} doesn't take wounds.",
+      "Unwounded": "{name} has no wounds to remove.",
+      "HealedOne": "Removes 1 wound from {name} ({before} → {after}).",
+      "HealedMany": "Removes {count} wounds from {name} ({before} → {after}).",
+      "NoUses": "{name} has no uses left.",
+      "UsesLeftOne": "1 use left.",
+      "UsesLeftMany": "{count} uses left.",
+      "UsedUp": "{name} is used up.",
+      "UsedUpMore": "One {name} is used up. {count} left, with full uses."
+    },
+    "SpellMode": {
+      "label": "Spells",
+      "hint": "How a character gets this ability's spells: the spell items whose Ability is this ability's name.",
+      "none": "None",
+      "rank": "Unlocked by rank",
+      "choice": "Choose one per rank"
+    },
     "ImposeCondition": {
       "ChoiceLabel": "Choose a condition when taken",
       "ChoiceHint": "Asks which condition this imposes when a character takes it. It can be taken once for each condition.",
@@ -369,12 +442,6 @@
       "Ranged": "Basic Ranged Attack",
       "Magic": "Basic Magic Attack"
     },
-    "Item": {
-      "Spell": {
-        "SpellLVL": "Level {level} Spells",
-        "AddLVL": "Add LVL {level}"
-      }
-    },
     "Success": {
       "CriticalSuccess": "Critical Success",
       "Extreme": "Extreme Success",
@@ -391,10 +458,11 @@
       "Inactive": "Inactive Effects"
     },
     "Condition": {
-      "Blind": "Blind",
       "Poisoned": "Poisoned",
-      "Burning": "Burning",
-      "Blessed": "Blessed"
+      "Blessed": "Blessed",
+      "Slowed": "Slowed",
+      "Staggered": "Staggered",
+      "Vulnerability": "Vulnerability"
     }
   },
 

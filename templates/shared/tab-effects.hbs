@@ -2,6 +2,14 @@
 includes effects carried by the actor's items; data-parent-id says which document
 each effect belongs to. --}}
 <section class="tab effects flexcol {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  {{#if hasConditionChecks}}
+  <div class="nq-condition-help flexrow">
+    <span>{{localize "NOQUARTER.ConditionCheck.SheetHint"}}</span>
+    <button type="button" data-action="postConditionChecks">
+      <i class="fas fa-comment"></i> {{localize "NOQUARTER.ConditionCheck.Post"}}
+    </button>
+  </div>
+  {{/if}}
   <ol class="items-list effects-list">
     {{#each effects as |section|}}
       <li class="items-header flexrow" data-effect-type="{{section.type}}">
@@ -21,6 +29,14 @@ each effect belongs to. --}}
           <div class="item-name effect-name flexrow">
             <img class="item-image" src="{{effect.img}}"/>
             <h4>{{effect.name}}</h4>
+            {{#with (lookup @root.conditionChecks effect.id) as |check|}}
+            <span class="nq-condition-check-buttons">
+              {{#each check.stats as |stat|}}
+              <button type="button" data-action="conditionCheck" data-status="{{check.id}}" data-stat="{{stat.key}}"
+                data-tooltip="{{localize 'NOQUARTER.ConditionCheck.ButtonHint' stat=stat.label}}">{{stat.label}}</button>
+              {{/each}}
+            </span>
+            {{/with}}
           </div>
           <div class="effect-source">{{effect.sourceName}}</div>
           <div class="effect-duration">{{effect.duration.label}}</div>

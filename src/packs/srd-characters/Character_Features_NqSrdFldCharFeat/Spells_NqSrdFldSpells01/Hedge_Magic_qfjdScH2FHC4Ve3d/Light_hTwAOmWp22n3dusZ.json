@@ -1,0 +1,32 @@
+{
+  "_id": "hTwAOmWp22n3dusZ",
+  "name": "Light",
+  "type": "spell",
+  "img": "icons/svg/light.svg",
+  "system": {
+    "description": "<p>You cause an object you touch to shed magical light in a 30-foot radius. You can extinguish the light at any time. Regular success: lasts 1 hour; greater success: lasts 8 hours; extreme success: lasts 24 hours.</p>",
+    "rank": 0,
+    "ability": "Hedge Magic",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "qfjdScH2FHC4Ve3d",
+  "sort": 100000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!hTwAOmWp22n3dusZ"
+}

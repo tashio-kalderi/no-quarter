@@ -240,12 +240,23 @@ export async function applyHit(actor, hit) {
     const ignored = Math.min(fullDr, Math.max(0, Number(hit.ignoreDr) || 0));
     const dr = fullDr - ignored;
     damage = Math.max(0, hit.damage - dr);
+    // Vulnerability adds its value to any hit that deals damage, after and
+    // ignoring damage reduction, so it applies even when DR takes the rest to 0.
+    const vulnerability = stackCount(actor, 'vulnerable');
+    damage += vulnerability;
     const type = game.i18n.localize(CONFIG.NOQUARTER.damageTypes[damageType]);
     const ignoredNote = ignored
       ? `, ${game.i18n.format('NOQUARTER.Hit.DrIgnored', { value: ignored, label: reduction.label })}`
       : '';
-    const reduced = fullDr ? ` (${hit.damage} − ${dr} ${reduction.label}${ignoredNote})` : '';
-    lines.push(`${esc(game.i18n.format('NOQUARTER.Hit.Damage', { damage, type }))}${reduced}`);
+    const steps = [];
+    if (fullDr) steps.push(` − ${dr} ${reduction.label}${ignoredNote}`);
+    // Show where DR stopped at 0, so "2 − 3 PDR + 2 Vulnerability" doesn't read as 1.
+    if (vulnerability && hit.damage < dr) steps.push(' = 0');
+    if (vulnerability) {
+      steps.push(` + ${game.i18n.format('NOQUARTER.Hit.VulnerabilityAdded', { value: vulnerability })}`);
+    }
+    const breakdown = steps.length ? ` (${hit.damage}${steps.join('')})` : '';
+    lines.push(`${esc(game.i18n.format('NOQUARTER.Hit.Damage', { damage, type }))}${esc(breakdown)}`);
   }
 
   // Each target rolls its own stacks. They don't add to the stacks it already

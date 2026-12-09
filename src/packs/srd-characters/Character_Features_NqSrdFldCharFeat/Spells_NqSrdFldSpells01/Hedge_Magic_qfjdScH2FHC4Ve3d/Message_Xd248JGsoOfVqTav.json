@@ -1,0 +1,32 @@
+{
+  "_id": "Xd248JGsoOfVqTav",
+  "name": "Message",
+  "type": "spell",
+  "img": "icons/svg/cowled.svg",
+  "system": {
+    "description": "<p>You mentally communicate a short message to a creature whose presence you are aware of. The creature can immediately respond with a short message of its own. No other creatures can hear this communication. Regular success: range 100 feet; greater success: range 500 feet; extreme success: range 1 mile.</p>",
+    "rank": 0,
+    "ability": "Hedge Magic",
+    "abilityId": "",
+    "staminaCost": null
+  },
+  "effects": [],
+  "folder": "qfjdScH2FHC4Ve3d",
+  "sort": 500000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.4.2",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!Xd248JGsoOfVqTav"
+}
