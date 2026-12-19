@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 0.5.1
 
 - Party overview: a new window showing every character in the scene, opened with the party button in the token controls or the Breather button on a character sheet. Each character has a health and stamina bar, wounds, an overall state (Healthy, Hurt, Wounded or Dead), its conditions and other temporary effects, and the players who own it. Clicking a name opens the sheet. Characters whose token is hidden aren't listed. Macros can open it with `game.noquarter.openPartyOverview()`.
 - Breathers: a breather is now taken by the whole party, from the overview. When a player or the GM asks for one, the overview opens for every connected player with a character in the scene, and it only happens if they all agree. A disconnected player isn't asked, but their character recovers with the rest. One "Not yet" ends the vote, and whoever asked or the GM can call it off. What a breather restores hasn't changed, and it still can't be taken during combat.
