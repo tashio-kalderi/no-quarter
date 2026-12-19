@@ -4,10 +4,12 @@
   "type": "boon",
   "img": "icons/svg/shield.svg",
   "system": {
-    "description": "<p>The boss is only harmed by attacks that score a greater or extreme success. Once the boss has been harmed five times, this boon ceases to function.</p>",
+    "description": "<p>The boss is only harmed by attacks that score a greater success or better. Once the boss has been harmed five times, this boon ceases to function.</p>",
     "minLevel": 6,
     "grantsWounds": false,
-    "grantsAdvantage": false
+    "grantsAdvantage": false,
+    "rechargesOnDamage": false,
+    "ablativeHits": 5
   },
   "effects": [],
   "folder": "NqSrdFldBossBoon",

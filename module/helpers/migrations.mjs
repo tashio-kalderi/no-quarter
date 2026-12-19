@@ -66,6 +66,12 @@ export function registerMigrationSettings() {
     type: Boolean,
     default: false,
   });
+  game.settings.register('no-quarter', 'ablativeArmorMigrated', {
+    scope: 'world',
+    config: false,
+    type: Boolean,
+    default: false,
+  });
   game.settings.register('no-quarter', 'defenseScalingMigrated', {
     scope: 'world',
     config: false,
@@ -84,6 +90,39 @@ export async function migrateWorld() {
   await migrateAbilityAttackBox();
   await migrateCharacterTokenLink();
   await migrateDefenseScaling();
+  await migrateAblativeArmor();
+}
+
+/**
+ * Ablative Armor used to be applied by hand. Copies of the SRD boon taken
+ * before that get its five hits once, which also puts the armor on the bosses
+ * that have it (see NoQuarterActor#_onUpdateDescendantDocuments).
+ */
+async function migrateAblativeArmor() {
+  if (game.settings.get('no-quarter', 'ablativeArmorMigrated')) return;
+  const source = 'Compendium.no-quarter.srd-monsters.Item.SowxTlBcFT3qOGyZ';
+  const updates = (items) =>
+    items
+      .filter((i) => i.type === 'boon' && i._stats.compendiumSource === source && !i.system.ablativeHits)
+      .map((i) => ({ _id: i.id, 'system.ablativeHits': 5 }));
+  const options = { render: false };
+
+  const worldItems = updates(game.items);
+  if (worldItems.length) await Item.updateDocuments(worldItems, options);
+  for (const actor of game.actors) {
+    const data = updates(actor.items);
+    if (data.length) await actor.updateEmbeddedDocuments('Item', data, options);
+  }
+  // Unlinked tokens keep their own changed copies of boons.
+  for (const scene of game.scenes) {
+    for (const token of scene.tokens) {
+      if (token.actorLink || !token.actor || !token.delta?.items.size) continue;
+      const data = updates(token.delta.items);
+      if (data.length) await token.actor.updateEmbeddedDocuments('Item', data, options);
+    }
+  }
+
+  await game.settings.set('no-quarter', 'ablativeArmorMigrated', true);
 }
 
 /**

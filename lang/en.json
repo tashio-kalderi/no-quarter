@@ -119,8 +119,55 @@
     },
     "Breather": {
       "Label": "Breather",
-      "Hint": "Breather: Restore Health and Stamina to full and remove all conditions. Wounds stay.",
-      "InCombat": "Breather: Not available during combat."
+      "Hint": "Restores Health and Stamina to full and removes all conditions. Wounds stay. Every player has to agree.",
+      "SheetHint": "Breather: Opens the party overview, where you can ask the party to take one",
+      "Take": "Take a Breather",
+      "InCombat": "A breather can't be taken during combat.",
+      "NoCharacters": "There are no characters in this scene to take a breather.",
+      "NotYours": "You don't have a character in this scene.",
+      "NoGM": "A GM has to be connected to take a breather.",
+      "Asked": "{name} wants to take a breather",
+      "For": "For: {names}",
+      "Offline": "disconnected",
+      "WaitingGM": "Everyone agreed. Waiting for the GM.",
+      "Agree": "Agree",
+      "Decline": "Not yet",
+      "CallOff": "Call it off",
+      "Declined": "No breather: {name} isn't ready for one.",
+      "CalledOff": "{name} called off the breather.",
+      "CombatStarted": "No breather: combat has started.",
+      "TakenOne": "{names} takes a breather, restoring Health and Stamina and removing all conditions.",
+      "TakenMany": "{names} take a breather, restoring Health and Stamina and removing all conditions.",
+      "Interrupted": "The breather is interrupted! No one recovers.",
+      "NoEncounter": "No wandering encounter (rolled {roll} against a {chance}% chance). The next breather has a {next}% chance.",
+      "Encounter": "Wandering encounter!",
+      "EncounterHint": "Rolled {roll} against a {chance}% chance. Everyone agreed to the breather, but no one has recovered yet. Only GMs can see this.",
+      "EncounterLater": "The party finished its breather. A wandering encounter is still to come.",
+      "Interrupt": "Interrupt the breather",
+      "Later": "After the breather",
+      "Count": "Breathers",
+      "CountHint": "Breathers since the last reset. Each one adds 10% to the chance of a wandering encounter on the next. Only GMs can see this.",
+      "CountDown": "Lower the breather count",
+      "CountUp": "Raise the breather count",
+      "CountReset": "Reset",
+      "Chance": "Next encounter chance: {chance}%",
+      "Give": "Give a Breather",
+      "GiveHint": "Give this character a breather now, with no vote or encounter roll",
+      "GiveConfirm": "Restore {name}'s Health and Stamina to full and remove all their conditions?",
+      "GiveInCombat": "{name} is in combat."
+    },
+    "Overview": {
+      "Title": "Party Overview",
+      "Empty": "There are no characters in this scene.",
+      "Health": "Health",
+      "Stamina": "Stamina",
+      "Wounds": "Wounds",
+      "State": {
+        "Healthy": "Healthy",
+        "Hurt": "Hurt",
+        "Wounded": "Wounded",
+        "Dead": "Dead"
+      }
     },
     "RacialSkill": {
       "Title": "Racial Skills",
@@ -200,7 +247,22 @@
       "GrantsWounds": "Gives wounds",
       "GrantsWoundsHint": "The boss uses the wound rules: health resets when it reaches 0, wounds make its rolls worse, and it dies at 3 wounds",
       "GrantsAdvantage": "Gives advantage",
-      "GrantsAdvantageHint": "The boss makes every d100 check with advantage. Disadvantage (such as Poisoned) cancels it out as usual"
+      "GrantsAdvantageHint": "The boss makes every d100 check with advantage. Disadvantage (such as Poisoned) cancels it out as usual",
+      "RechargesOnDamage": "Recharges abilities",
+      "RechargesOnDamageHint": "Whenever the boss takes damage, one of its limited-use abilities regains a use. The GM picks which when several have uses spent",
+      "AblativeHits": "Ablative armor hits",
+      "AblativeHitsHint": "Hits that are only a Success do nothing to the boss until it has taken this many Greater or better hits (0 for no armor). Changing this renews the armor"
+    },
+    "AblativeArmor": {
+      "Negated": "Ablative Armor negates the hit: it takes a Greater success or better to get through.",
+      "WornOne": "Ablative Armor is worn down: 1 hit left.",
+      "WornMany": "Ablative Armor is worn down: {count} hits left.",
+      "Broken": "Ablative Armor breaks: any success now gets through."
+    },
+    "Invigorate": {
+      "Choose": "{name} took damage. Which ability regains a use?",
+      "Recharge": "Regain a use",
+      "Regained": "{name} regains a use of {ability} ({remaining}/{uses} left)."
     },
     "Size": {
       "Label": "Size",
@@ -273,8 +335,8 @@
       "DragHint": "Drag onto a token or an actor sheet to apply",
       "TargetsOne": "1 target",
       "TargetsMany": "Up to {count} targets",
-      "NoToken": "Drop the hit onto a token to apply it.",
-      "NoGM": "A GM must be connected to apply a hit to {name}.",
+      "NoToken": "Drop it onto a token to apply it.",
+      "NoGM": "A GM must be connected to apply this to {name}.",
       "AskType": "Damage type",
       "AskTypePrompt": "This damage has no type. Is it physical or magical?",
       "Damage": "Takes {damage} damage ({type})",
@@ -284,7 +346,9 @@
       "AlreadyHas": "Already has {condition}",
       "IgnoresDr": "Ignores {value} DR ({sources})",
       "DrIgnored": "{value} {label} ignored",
-      "VulnerabilityAdded": "{value} Vulnerability"
+      "VulnerabilityAdded": "{value} Vulnerability",
+      "Lasts": "{name}, lasts {duration}",
+      "GainsSpell": "Gains {name} for {duration}"
     },
     "ConditionCheck": {
       "Label": "{stat} check to end {condition} on {name}",
@@ -355,7 +419,20 @@
       "One": "1 target",
       "Many": "{count} targets"
     },
+    "Duration": {
+      "None": "None",
+      "Invalid": "\"{text}\" isn't a duration. Use a number of rounds, minutes, hours or days, such as \"10 minutes\".",
+      "rounds": { "one": "{value} round", "many": "{value} rounds" },
+      "minutes": { "one": "{value} minute", "many": "{value} minutes" },
+      "hours": { "one": "{value} hour", "many": "{value} hours" },
+      "days": { "one": "{value} day", "many": "{value} days" }
+    },
     "Spell": {
+      "Duration": "Duration",
+      "Expired": "{name} has expired.",
+      "CastPrompt": "Which spell do you cast?",
+      "CastOption": "{name} (rank {rank}, {cost} stamina)",
+      "DurationHint": "How long the spell lasts on its target at each degree of success, such as 10 minutes. Leave empty to use the duration in the description.",
       "RankSection": "Rank {rank} Spells",
       "RankTag": "rank {rank}",
       "Ability": "Ability",
@@ -462,7 +539,8 @@
       "Blessed": "Blessed",
       "Slowed": "Slowed",
       "Staggered": "Staggered",
-      "Vulnerability": "Vulnerability"
+      "Vulnerability": "Vulnerability",
+      "AblativeArmor": "Ablative Armor"
     }
   },
 

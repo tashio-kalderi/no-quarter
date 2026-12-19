@@ -1,0 +1,266 @@
+// The party overview: a row per character, with the breather controls below.
+.party-overview {
+  .overview-roster {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .overview-empty {
+    margin: 12px 0;
+    text-align: center;
+    font-style: italic;
+  }
+
+  .overview-character {
+    flex: none;
+    display: flex;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 4px;
+
+    &.state-dead .overview-portrait {
+      filter: grayscale(1);
+    }
+  }
+
+  .overview-portrait {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    object-position: top;
+    // The default portrait is white.
+    background: #333;
+    border-radius: 3px;
+  }
+
+  .overview-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .overview-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .overview-name {
+    font-weight: bold;
+    font-size: var(--font-size-16);
+  }
+
+  .overview-players {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.75;
+  }
+
+  .overview-state {
+    margin-left: auto;
+    padding: 0 8px;
+    font-size: var(--font-size-12);
+    border-radius: 8px;
+    color: #fff;
+    background: rgb(50, 115, 50);
+  }
+
+  .state-hurt .overview-state {
+    background: rgb(140, 95, 10);
+  }
+
+  .state-wounded .overview-state {
+    background: #8b0000;
+  }
+
+  .state-dead .overview-state {
+    background: #222;
+  }
+
+  .overview-give {
+    flex: none;
+    width: 26px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .overview-resources {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .overview-bar {
+    position: relative;
+    height: 20px;
+    overflow: hidden;
+    text-align: center;
+    font-size: var(--font-size-12);
+    line-height: 18px;
+    border: 1px solid rgba(0, 0, 0, 0.5);
+    border-radius: 3px;
+    color: #fff;
+    background: #3a3833;
+
+    .overview-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+    }
+
+    span {
+      position: relative;
+      text-shadow: 0 0 3px #000, 0 0 3px #000;
+    }
+
+    &.health .overview-fill {
+      background: rgb(160, 45, 45);
+    }
+
+    &.stamina .overview-fill {
+      background: rgb(50, 105, 165);
+    }
+  }
+
+  .overview-wounds {
+    min-width: 84px;
+    text-align: right;
+
+    &.wounded {
+      font-weight: bold;
+      color: #8b0000;
+    }
+  }
+
+  .overview-effects,
+  .breather-voters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      padding: 0 6px;
+      font-size: var(--font-size-12);
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      border-radius: 3px;
+    }
+  }
+
+  .overview-effect {
+    img {
+      flex: none;
+      border: none;
+    }
+
+    &.buff {
+      background: rgba(60, 140, 60, 0.25);
+    }
+
+    &.debuff {
+      background: rgba(170, 50, 50, 0.2);
+    }
+  }
+
+  .overview-breather {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .breather-start {
+    width: 100%;
+
+    img {
+      flex: none;
+      border: none;
+    }
+  }
+
+  .breather-vote {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+    border-radius: 4px;
+    background: rgba(200, 150, 30, 0.25);
+
+    &.encounter {
+      background: rgba(170, 50, 50, 0.2);
+    }
+  }
+
+  .breather-voters {
+    .agreed {
+      background: rgba(60, 140, 60, 0.25);
+    }
+
+    .offline {
+      opacity: 0.7;
+    }
+  }
+
+  .breather-buttons {
+    display: flex;
+    gap: 6px;
+
+    button {
+      flex: 1;
+    }
+  }
+
+  .breather-count {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 0, 0, 0.25);
+
+    button {
+      flex: none;
+      width: 26px;
+      height: 26px;
+      min-height: 0;
+      padding: 0;
+    }
+
+    .breather-count-reset {
+      width: auto;
+      padding: 0 8px;
+    }
+
+    input[type='number'] {
+      flex: none;
+      width: 3rem;
+      text-align: center;
+    }
+
+    .breather-chance {
+      margin-left: auto;
+      font-weight: bold;
+    }
+  }
+}

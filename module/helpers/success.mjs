@@ -7,7 +7,7 @@ import {
   stackCount,
   targetsGiveAdvantage,
 } from './conditions.mjs';
-import { conditionsHtml } from './damage.mjs';
+import { conditionsHtml, effectHtml } from './damage.mjs';
 
 /**
  * Build the Regular/Greater/Extreme chances from a Regular chance. Greater and
@@ -264,11 +264,13 @@ export function attackRolls(actor, asked, attacks) {
  *   function of the degree of success and the chances that returns them
  * @param {{value: number, sources: string[]}} [options.ignoreDr]   Damage reduction the hit ignores
  * @param {number} [options.targets]   How many targets the hit can be given to, shown when given
+ * @param {Function} [options.effect]   Returns the spell effect a success leaves on its target, or null, from the
+ *   degree of success and the chances (see spellEffect)
  * @param {'normal'|'advantage'|'disadvantage'} options.mode
  * @param {number} options.index   Which attack this is, for the hit's `data-hit`
  * @returns {Promise<{roll: Roll, html: string, hit: object|null}>}  `hit` is what a hit applies, see helpers/damage.mjs
  */
-async function rollOnce({ chances, wounds, damage, damageType, conditions = [], ignoreDr, targets, mode, index, staggered }) {
+async function rollOnce({ chances, wounds, damage, damageType, conditions = [], ignoreDr, targets, effect, mode, index, staggered }) {
   const roll = await new Roll(mode === 'normal' ? '1d100' : '2d100').evaluate();
 
   // Both natural results, in the order they were rolled.
@@ -293,16 +295,18 @@ async function rollOnce({ chances, wounds, damage, damageType, conditions = [], 
           game.i18n.format('NOQUARTER.Chat.Staggered', { degree: game.i18n.localize(NOQUARTER.successDegrees[rolled]) })
         )}</div>`;
   if (typeof conditions === 'function') conditions = conditions(degree, chances);
+  const lasting = effect?.(degree, chances) ?? null;
 
   // Only a success has a damage bonus. A hit's damage and conditions sit in a
   // block that can be dragged onto the target.
   const bonus = NOQUARTER.damageBonus[degree];
-  const hits = bonus !== undefined && (damage != null || conditions.length > 0);
+  const hits = bonus !== undefined && (damage != null || conditions.length > 0 || !!lasting);
   let hit = null;
   let hitHtml = '';
   if (hits) {
-    hit = { damage: damage != null ? damage + bonus : null, damageType: damageType ?? '', conditions };
+    hit = { degree, damage: damage != null ? damage + bonus : null, damageType: damageType ?? '', conditions };
     if (ignoreDr?.value) hit.ignoreDr = ignoreDr.value;
+    if (lasting) hit.effect = lasting;
     let damageHtml = '';
     if (damage != null) {
       const breakdown = bonus ? ` (${damage} + ${bonus})` : '';
@@ -319,7 +323,7 @@ async function rollOnce({ chances, wounds, damage, damageType, conditions = [], 
       : '';
     hitHtml = `<div class="roll-hit" data-hit="${index}">
       <i class="fa-solid fa-grip-vertical roll-hit-grip" inert></i>
-      <div class="roll-hit-body">${damageHtml}${conditionsHtml(conditions)}${targetsHtml}</div>
+      <div class="roll-hit-body">${damageHtml}${conditionsHtml(conditions)}${effectHtml(lasting)}${targetsHtml}</div>
     </div>`;
   }
 
@@ -364,6 +368,7 @@ async function rollOnce({ chances, wounds, damage, damageType, conditions = [], 
  * @param {{id: string, formula: string|null}[]|Function} [options.conditions]   Conditions each hit inflicts, see
  *   parseConditions, or a function of the degree of success and the chances that returns them (see rollOnce)
  * @param {number} [options.targets]   How many targets each hit can be given to, shown on the hit
+ * @param {Function} [options.effect]   Returns the spell effect a success leaves on its target (see rollOnce)
  * @param {{value: number, sources: string[]}} [options.ignoreDr]   Damage reduction each hit ignores, and the abilities it's from
  * @param {string} [options.note]   Plain text shown under the roll, such as a monster ability's effect
  * @param {string[]} [options.details]   Plain-text lines shown under the name, such as the abilities added onto an attack
@@ -382,6 +387,7 @@ export async function rollSuccess({
   conditions,
   ignoreDr,
   targets,
+  effect,
   note,
   details = [],
   tag,
@@ -395,7 +401,7 @@ export async function rollSuccess({
   const results = [];
   for (const [index, attackMode] of modes.entries()) {
     results.push(
-      await rollOnce({ chances, wounds, damage, damageType, conditions, ignoreDr, targets, mode: attackMode, index, staggered })
+      await rollOnce({ chances, wounds, damage, damageType, conditions, ignoreDr, targets, effect, mode: attackMode, index, staggered })
     );
   }
   // What each attack that hit applies, by attack, for dragging onto a target.

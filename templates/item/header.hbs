@@ -28,6 +28,14 @@
           <label class="resource-label" title="{{localize 'NOQUARTER.Boon.GrantsAdvantageHint'}}">{{localize 'NOQUARTER.Boon.GrantsAdvantage'}}</label>
           <input type="checkbox" name="system.grantsAdvantage" {{checked system.grantsAdvantage}}/>
         </div>
+        <div class="resource">
+          <label class="resource-label" title="{{localize 'NOQUARTER.Boon.RechargesOnDamageHint'}}">{{localize 'NOQUARTER.Boon.RechargesOnDamage'}}</label>
+          <input type="checkbox" name="system.rechargesOnDamage" {{checked system.rechargesOnDamage}}/>
+        </div>
+        <div class="resource">
+          <label class="resource-label" title="{{localize 'NOQUARTER.Boon.AblativeHitsHint'}}">{{localize 'NOQUARTER.Boon.AblativeHits'}}</label>
+          <input type="number" name="system.ablativeHits" value="{{system.ablativeHits}}" min="0" step="1"/>
+        </div>
       </div>
     {{/if}}
   </div>

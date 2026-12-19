@@ -1,0 +1,68 @@
+<section class="overview-breather">
+  {{#if vote}}
+  <div class="breather-vote {{#if vote.encounter}}encounter{{/if}}">
+    {{#if vote.encounter}}
+    <strong>{{localize "NOQUARTER.Breather.Encounter"}}</strong>
+    <p>{{localize "NOQUARTER.Breather.EncounterHint" roll=vote.roll chance=vote.chance}}</p>
+    <div class="breather-buttons">
+      <button type="button" data-action="interrupt">
+        <i class="fa-solid fa-burst"></i> {{localize "NOQUARTER.Breather.Interrupt"}}
+      </button>
+      <button type="button" data-action="encounterLater">
+        <i class="fa-solid fa-hourglass-half"></i> {{localize "NOQUARTER.Breather.Later"}}
+      </button>
+    </div>
+    {{else}}
+    <strong>{{vote.title}}</strong>
+    <p>{{localize "NOQUARTER.Breather.For" names=vote.names}}</p>
+    <ul class="breather-voters">
+      {{#each vote.voters as |voter|}}
+      <li class="{{#if voter.agreed}}agreed{{/if}} {{#if voter.offline}}offline{{/if}}">
+        <i class="fa-solid {{#if voter.agreed}}fa-check{{else}}fa-hourglass-half{{/if}}"></i>
+        {{voter.name}}{{#if voter.offline}} ({{localize "NOQUARTER.Breather.Offline"}}){{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    {{#if vote.waiting}}<p>{{localize "NOQUARTER.Breather.WaitingGM"}}</p>{{/if}}
+    <div class="breather-buttons">
+      {{#if vote.canAnswer}}
+      <button type="button" data-action="agree">
+        <i class="fa-solid fa-check"></i> {{localize "NOQUARTER.Breather.Agree"}}
+      </button>
+      <button type="button" data-action="decline">
+        <i class="fa-solid fa-xmark"></i> {{localize "NOQUARTER.Breather.Decline"}}
+      </button>
+      {{/if}}
+      {{#if vote.canCancel}}
+      <button type="button" data-action="cancel">
+        <i class="fa-solid fa-ban"></i> {{localize "NOQUARTER.Breather.CallOff"}}
+      </button>
+      {{/if}}
+    </div>
+    {{/if}}
+  </div>
+  {{else}}
+  <button type="button" class="breather-start" data-action="requestBreather" {{disabled blocked}}>
+    <img src="systems/no-quarter/assets/icons/breather.png" alt="" width="24" height="24"/>
+    {{localize "NOQUARTER.Breather.Take"}}
+  </button>
+  <p class="hint">{{startHint}}</p>
+  {{/if}}
+
+  {{#if isGM}}
+  <div class="breather-count" data-tooltip="{{localize 'NOQUARTER.Breather.CountHint'}}">
+    <label for="no-quarter-breather-count">{{localize "NOQUARTER.Breather.Count"}}</label>
+    <button type="button" data-action="countDown" aria-label="{{localize 'NOQUARTER.Breather.CountDown'}}" {{disabled (eq count 0)}}>
+      <i class="fa-solid fa-minus"></i>
+    </button>
+    <input type="number" id="no-quarter-breather-count" name="breatherCount" value="{{count}}" min="0" step="1"/>
+    <button type="button" data-action="countUp" aria-label="{{localize 'NOQUARTER.Breather.CountUp'}}">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+    <button type="button" class="breather-count-reset" data-action="countReset" {{disabled (eq count 0)}}>
+      <i class="fa-solid fa-arrow-rotate-left"></i> {{localize "NOQUARTER.Breather.CountReset"}}
+    </button>
+    <span class="breather-chance">{{localize "NOQUARTER.Breather.Chance" chance=chance}}</span>
+  </div>
+  {{/if}}
+</section>

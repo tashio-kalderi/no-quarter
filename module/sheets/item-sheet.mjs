@@ -5,6 +5,8 @@ import {
 import { rankableAbilities } from '../helpers/racial-skills.mjs';
 import { racialSkillChoice } from '../helpers/progression.mjs';
 import { statusList } from '../helpers/damage.mjs';
+import { spellDurations } from '../helpers/spells.mjs';
+import { durationText } from '../helpers/durations.mjs';
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -126,7 +128,17 @@ export class NoQuarterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) 
       }
     }
     // An empty stamina cost uses the spell's ability's, shown as the placeholder.
-    if (item.type === 'spell') context.spellAbilityCost = item.system.sourceAbility?.system.staminaCost ?? '';
+    if (item.type === 'spell') {
+      context.spellAbilityCost = item.system.sourceAbility?.system.staminaCost ?? '';
+      // Likewise an empty duration uses the description's.
+      const durations = spellDurations(item);
+      context.spellDurations = ['regular', 'greater', 'extreme'].map((tier) => ({
+        tier,
+        label: game.i18n.localize(CONFIG.NOQUARTER.successDegrees[tier]),
+        value: item.system.duration[tier],
+        placeholder: durationText(durations[tier]) || game.i18n.localize('NOQUARTER.Duration.None'),
+      }));
+    }
     if (item.type === 'ability') {
       context.chances = item.system.chances;
       // Monster abilities have a damage type, range and uses instead of a stat and rank.
@@ -139,7 +151,7 @@ export class NoQuarterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) 
       context.basicAttacksValue = [...item.system.basicAttacks];
       context.conditionChoices = Object.fromEntries(
         statusList()
-          .filter((s) => s.id && s.id !== 'dead')
+          .filter((s) => s.id && s.id !== 'dead' && s.id !== 'ablativeArmor')
           .map((s) => [s.id, game.i18n.localize(s.name)])
           .sort((a, b) => a[1].localeCompare(b[1]))
       );

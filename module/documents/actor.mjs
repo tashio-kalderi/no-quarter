@@ -2,6 +2,7 @@ import { askRollMode, rollSuccess } from '../helpers/success.mjs';
 import { applyRollPenalty, applyRollCosts } from '../helpers/conditions.mjs';
 import { visionTokenChanges } from '../helpers/vision.mjs';
 import { checkActorUpdate } from '../helpers/build-mode.mjs';
+import { invigorate, setAblativeArmor } from '../helpers/boons.mjs';
 
 // Actors whose basic abilities are currently being created, so that several
 // sheet renders in a row don't create them twice.
@@ -47,7 +48,7 @@ export class NoQuarterActor extends Actor {
    */
   get usesWounds() {
     if (this.type === 'character') return true;
-    return this.#bossBoons('grantsWounds').length > 0;
+    return this.bossBoons('grantsWounds').length > 0;
   }
 
   /**
@@ -56,15 +57,24 @@ export class NoQuarterActor extends Actor {
    * @type {Item[]}
    */
   get advantageBoons() {
-    return this.#bossBoons('grantsAdvantage');
+    return this.bossBoons('grantsAdvantage');
+  }
+
+  /**
+   * The Greater or better hits this boss's Ablative Armor takes when new, 0
+   * without the boon. What's left of it is the stacks of its status effect.
+   * @type {number}
+   */
+  get #ablativeHits() {
+    return Math.max(0, ...this.bossBoons('ablativeHits').map((boon) => boon.system.ablativeHits));
   }
 
   /**
    * A boss's boons that have a setting turned on. Only bosses use their boons.
-   * @param {string} setting   A boolean field of the boon, such as grantsWounds
+   * @param {string} setting   A field of the boon, such as grantsWounds; a number counts as on above 0
    * @returns {Item[]}
    */
-  #bossBoons(setting) {
+  bossBoons(setting) {
     if (this.type !== 'npc' || !this.system.isBoss) return [];
     return this.items.filter((i) => i.type === 'boon' && i.system[setting]);
   }
@@ -130,6 +140,8 @@ export class NoQuarterActor extends Actor {
     if (size && !this.isToken) changes.prototypeToken = { ...changes.prototypeToken, ...size };
 
     let health = foundry.utils.getProperty(changes, 'system.health.value');
+    // Losing health is taking damage, which some boons react to (see _onUpdate).
+    if (health !== undefined && health < (this.system.health?.value ?? 0)) options.noQuarterDamaged = true;
     if (health === undefined || health > 0) return;
 
     const max = this.system.health?.max;
@@ -182,6 +194,24 @@ export class NoQuarterActor extends Actor {
     if (userId === game.user.id && relevant.some((k) => k in system)) {
       this.syncDeath();
     }
+    // Only a boss uses its boons, so becoming one or not adds or removes the armor.
+    if (userId === game.user.id && 'isBoss' in system) setAblativeArmor(this, this.#ablativeHits);
+    // A boss with a boon such as Invigorate regains an ability use when it
+    // takes damage. The GM's client handles it, since the GM picks the ability.
+    if (options.noQuarterDamaged && game.users.activeGM?.isSelf) {
+      const [boon] = this.bossBoons('rechargesOnDamage');
+      if (boon && !this.#isDead) invigorate(this, boon);
+    }
+  }
+
+  /**
+   * Whether the actor's current health and wounds make it dead (see syncDeath),
+   * whether or not the Dead status has been applied yet.
+   * @type {boolean}
+   */
+  get #isDead() {
+    const max = this.maxWounds;
+    return this.usesWounds ? max > 0 && this.system.wounds >= max : this.system.health.value <= 0;
   }
 
   /**
@@ -192,18 +222,24 @@ export class NoQuarterActor extends Actor {
   _onCreateDescendantDocuments(parent, collection, documents, data, options, userId) {
     super._onCreateDescendantDocuments(parent, collection, documents, data, options, userId);
     this.#syncDeathAfterItems(documents, userId);
+    this.#syncArmorAfterItems(documents, userId);
   }
 
   /** @override */
   _onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId) {
     super._onUpdateDescendantDocuments(parent, collection, documents, changes, options, userId);
     this.#syncDeathAfterItems(documents, userId);
+    // Any other change to the boon, such as its name, leaves worn armor alone.
+    if (userId === game.user.id && changes.some((c) => foundry.utils.hasProperty(c, 'system.ablativeHits'))) {
+      setAblativeArmor(this, this.#ablativeHits);
+    }
   }
 
   /** @override */
   _onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId) {
     super._onDeleteDescendantDocuments(parent, collection, documents, ids, options, userId);
     this.#syncDeathAfterItems(documents, userId);
+    this.#syncArmorAfterItems(documents, userId);
     this.#deleteLinkedSkills(documents, ids, userId);
     this.#removeGrantedRanks(documents, ids, userId);
     this.#removeRacialStats(documents, userId);
@@ -272,6 +308,17 @@ export class NoQuarterActor extends Actor {
   }
 
   /**
+   * A boss that gains an Ablative Armor boon gets its armor, new, and one that
+   * loses it loses the armor.
+   * @param {Document[]} documents   The descendants that were added or removed
+   * @param {string} userId          The user who changed them
+   */
+  #syncArmorAfterItems(documents, userId) {
+    if (userId !== game.user.id) return;
+    if (documents.some((d) => d.type === 'boon' && d.system.ablativeHits)) setAblativeArmor(this, this.#ablativeHits);
+  }
+
+  /**
    * With wounds, an actor is dead once its wounds reach its maximum (see
    * maxWounds).
    * Without them, it is dead once its health reaches 0. Applies or removes the
@@ -279,9 +326,7 @@ export class NoQuarterActor extends Actor {
    * @returns {Promise<void>}
    */
   async syncDeath() {
-    const { health, wounds } = this.system;
-    const max = this.maxWounds;
-    const dead = this.usesWounds ? max > 0 && wounds >= max : health.value <= 0;
+    const dead = this.#isDead;
     if (dead === this.statuses.has(CONFIG.specialStatusEffects.DEFEATED)) return;
     await this.toggleStatusEffect(CONFIG.specialStatusEffects.DEFEATED, {
       active: dead,
@@ -292,7 +337,12 @@ export class NoQuarterActor extends Actor {
   /** @override */
   _onCreate(data, options, userId) {
     super._onCreate(data, options, userId);
-    if (userId === game.user.id) this.ensureBasicAbilities();
+    if (userId !== game.user.id) return;
+    this.ensureBasicAbilities();
+    // A boss made with the boon already on it, such as an import. A copy of one
+    // whose armor is partly worn keeps what's left.
+    const armor = this.#ablativeHits;
+    if (armor && !this.statuses.has('ablativeArmor')) setAblativeArmor(this, armor);
   }
 
   /**
@@ -344,6 +394,16 @@ export class NoQuarterActor extends Actor {
   }
 
   /**
+   * Time has passed for some of the actor's effects: show the new time left on
+   * an open sheet's Effects tab.
+   * @override
+   */
+  async onUpdateEffectDurations(effects, event, context) {
+    await super.onUpdateEffectDurations(effects, event, context);
+    if (this.sheet?.rendered) this.sheet.render({ parts: ['effects'] });
+  }
+
+  /**
    * Whether the actor is fighting in a combat that has started. Unlike core's
    * inCombat this doesn't depend on which combat the user is viewing, and a
    * combat that hasn't begun yet doesn't count.
@@ -356,14 +416,10 @@ export class NoQuarterActor extends Actor {
   /**
    * Catch a breather: health and stamina back to full and every condition
    * cleared. Wounds stay, and so does Dead, since it follows the wounds (see
-   * syncDeath). Not available during combat.
+   * syncDeath). When one can be taken is decided in helpers/breather.mjs.
    * @returns {Promise<void>}
    */
   async takeBreather() {
-    if (this.inStartedCombat) {
-      ui.notifications.warn('NOQUARTER.Breather.InCombat', { localize: true });
-      return;
-    }
     // Conditions go first so that restoring health and stamina is the last
     // change: each change animates the token bars, and a second change straight
     // after could leave a bar short of its new value.

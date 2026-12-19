@@ -15,4 +15,13 @@
              placeholder="{{spellAbilityCost}}"/>
     </div>
   </div>
+  <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.Spell.DurationHint'}}">{{localize 'NOQUARTER.Spell.Duration'}}</label>
+  <div class="grid grid-3col">
+    {{#each spellDurations as |duration|}}
+    <div class="grid-span-1">
+      <label class="resource-label">{{duration.label}}</label>
+      <input type="text" name="system.duration.{{duration.tier}}" value="{{duration.value}}" placeholder="{{duration.placeholder}}"/>
+    </div>
+    {{/each}}
+  </div>
 </section>

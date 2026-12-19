@@ -12,6 +12,8 @@
  * the ability that gave them, so a renamed copy still counts.
  */
 
+import { describedDurations, parseDuration } from './durations.mjs';
+
 const esc = (text) => foundry.utils.escapeHTML(text);
 
 /**
@@ -175,6 +177,41 @@ async function pickSpells(ability, options, count, mode) {
 }
 
 /**
+ * The spells a character can cast with an ability, by rank and name: those it
+ * gave, and any others that name it as theirs.
+ * @param {Item} ability
+ * @returns {Item[]}
+ */
+export function castableSpells(ability) {
+  return (ability.actor?.items.filter((i) => i.type === 'spell' && i.system.sourceAbility === ability) ?? []).sort(
+    (a, b) => a.system.rank - b.system.rank || a.name.localeCompare(b.name)
+  );
+}
+
+/**
+ * Ask which of an ability's spells to cast. Each is a button with its
+ * description as a tooltip; one above the ability's rank can't be picked.
+ * @param {Item} ability
+ * @param {Item[]} spells
+ * @returns {Promise<Item|null>}   Null if the dialog is closed
+ */
+export async function askSpell(ability, spells) {
+  const id = await foundry.applications.api.DialogV2.wait({
+    window: { title: ability.name, icon: 'fa-solid fa-wand-sparkles' },
+    classes: ['no-quarter', 'spell-cast-picker'],
+    content: `<p>${game.i18n.localize('NOQUARTER.Spell.CastPrompt')}</p>`,
+    buttons: spells.map((s) => ({
+      action: s.id,
+      label: game.i18n.format('NOQUARTER.Spell.CastOption', { name: s.name, rank: s.system.rank, cost: s.system.cost }),
+      tooltip: `${s.name}: ${spellNote(s)}`,
+      disabled: !s.system.available,
+    })),
+    rejectClose: false,
+  });
+  return spells.find((s) => s.id === id) ?? null;
+}
+
+/**
  * Post a spell's description to chat without casting it.
  * @param {Item} spell
  * @returns {Promise<ChatMessage>}
@@ -207,6 +244,38 @@ export function spellTag(spell) {
   const ability = spell.system.sourceAbility?.name ?? spell.system.ability;
   const rank = game.i18n.format('NOQUARTER.Spell.RankTag', { rank: spell.system.rank });
   return [ability, rank].filter(Boolean).join(', ');
+}
+
+/**
+ * How long a spell lasts at each degree of success: as set on the spell, or
+ * else as its description says. Null for one that doesn't last, such as Teleport.
+ * @param {Item} spell
+ * @returns {{regular: object|null, greater: object|null, extreme: object|null}}
+ */
+export function spellDurations(spell) {
+  const described = describedDurations(spellNote(spell));
+  const set = spell.system.duration;
+  const regular = parseDuration(set.regular) ?? described.regular;
+  const greater = parseDuration(set.greater) ?? described.greater ?? regular;
+  return { regular, greater, extreme: parseDuration(set.extreme) ?? described.extreme ?? greater };
+}
+
+/**
+ * What a successful casting leaves on its target, dragged there from the chat
+ * card (see helpers/damage.mjs). A critical success lasts as long as the best
+ * tier the roll could reach.
+ * @param {Item} spell
+ * @param {string} degree   A key of NOQUARTER.successDegrees
+ * @param {{regular: number, greater: number, extreme: number}} chances
+ * @returns {{name: string, img: string, origin: string|null, duration: {value: number, units: string}}|null}
+ *   Null on a failure, or for a spell that doesn't last
+ */
+export function spellEffect(spell, degree, chances) {
+  const tier =
+    degree === 'criticalSuccess' ? (chances.extreme ? 'extreme' : chances.greater ? 'greater' : 'regular') : degree;
+  const duration = spellDurations(spell)[tier];
+  if (!duration) return null;
+  return { name: spell.name, img: spell.img, origin: spell.actor?.uuid ?? null, duration };
 }
 
 /**

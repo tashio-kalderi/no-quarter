@@ -1,4 +1,5 @@
-import { isBeneficial, raiseStacks, stackCount } from './conditions.mjs';
+import { isBeneficial, raiseStacks, removeStack, stackCount } from './conditions.mjs';
+import { durationText } from './durations.mjs';
 
 /**
  * Applying a hit from its chat card. Every attack that hits shows its damage
@@ -6,7 +7,9 @@ import { isBeneficial, raiseStacks, stackCount } from './conditions.mjs';
  * or an actor sheet. Dropping it takes the target's PDR or MDR off the damage
  * (less any the hit ignores, from an ability such as Bludgeon),
  * rolls any condition's stacks for that target (so each target of an area
- * attack gets their own duration) and applies the result.
+ * attack gets their own duration) and applies the result. A spell that lasts is
+ * dragged the same way, and puts its name and duration on the target's Effects
+ * tab.
  *
  * A user can only change the actors they own, so a hit dropped on anyone else
  * is passed to the GM's client to apply.
@@ -31,7 +34,11 @@ const REDUCTIONS = {
 const NOT_INFLICTED = new Set([
   'dead', 'target', 'eye', 'upgrade', 'downgrade', 'fly', 'hover', 'burrow', 'invisible',
   'regen', 'degen', 'fireShield', 'coldShield', 'magicShield', 'holyShield',
+  'ablativeArmor',
 ]);
+
+/** The degrees of success that get through Ablative Armor, and wear it down. */
+const PIERCES_ARMOR = new Set(['greater', 'extreme', 'criticalSuccess']);
 
 /** A number or a dice formula such as 1d4 or 2d6+1. */
 const FORMULA = /^(?:\d+d\d+(?:[+-]\d+)?|\d+)$/i;
@@ -172,6 +179,17 @@ export function conditionsHtml(conditions) {
 }
 
 /**
+ * The line for a spell that lasts, such as "Flight, lasts 10 minutes".
+ * @param {{name: string, duration: {value: number, units: string}}|null} effect
+ * @returns {string}
+ */
+export function effectHtml(effect) {
+  if (!effect) return '';
+  const text = game.i18n.format('NOQUARTER.Hit.Lasts', { name: effect.name, duration: durationText(effect.duration) });
+  return `<div class="roll-lasts">${foundry.utils.escapeHTML(text)}</div>`;
+}
+
+/**
  * Make the hits in a rendered roll card draggable. Their data is kept in the
  * message's flags (see rollSuccess), indexed by each block's `data-hit`.
  * @param {ChatMessage} message
@@ -218,8 +236,11 @@ function askDamageType() {
  * Apply a hit to an actor: its damage less the actor's damage reduction, and
  * its conditions, with their stacks rolled for this actor. The result is posted
  * to chat.
+ *
+ * Ablative Armor (a boss boon) negates a plain success that would harm the
+ * actor, and loses one of its hits to each better one, which applies in full.
  * @param {Actor} actor
- * @param {{damage: number|null, damageType: string, conditions: {id: string, formula: string|null}[], ignoreDr?: number, label: string}} hit
+ * @param {{degree?: string, damage: number|null, damageType: string, conditions: {id: string, formula: string|null}[], ignoreDr?: number, effect?: object|null, label: string}} hit
  */
 export async function applyHit(actor, hit) {
   if (!actor) return;
@@ -227,10 +248,21 @@ export async function applyHit(actor, hit) {
     return ui.notifications.warn(game.i18n.format('NOQUARTER.Hit.NoGM', { name: actor.name }));
   }
 
-  // Damage reduction takes off the damage, never below 0.
   let damage = 0;
   const lines = [];
   const esc = foundry.utils.escapeHTML;
+
+  // Only a hit that does harm meets the armor, not a buff from an ally. One
+  // from a card made before hits kept their degree applies as usual.
+  const harmful = hit.damage > 0 || !!hit.conditions?.some(({ id }) => !isBeneficial(id));
+  const armored = harmful && actor.statuses.has('ablativeArmor');
+  const wearsArmor = armored && PIERCES_ARMOR.has(hit.degree);
+  if (armored && hit.degree === 'regular') {
+    hit = { ...hit, damage: 0, conditions: [], effect: null };
+    lines.push(esc(game.i18n.localize('NOQUARTER.AblativeArmor.Negated')));
+  }
+
+  // Damage reduction takes off the damage, never below 0.
   if (hit.damage > 0) {
     const damageType = hit.damageType || (await askDamageType());
     if (!damageType) return;
@@ -282,9 +314,18 @@ export async function applyHit(actor, hit) {
     else key = current >= count ? 'NOQUARTER.Hit.Stays' : current ? 'NOQUARTER.Hit.Raised' : 'NOQUARTER.Hit.Gains';
     lines.push(esc(game.i18n.format(key, { condition: shown, current })));
   }
+  if (hit.effect) {
+    const { name, duration } = hit.effect;
+    lines.push(esc(game.i18n.format('NOQUARTER.Hit.GainsSpell', { name, duration: durationText(duration) })));
+  }
+  if (wearsArmor) {
+    const left = stackCount(actor, 'ablativeArmor') - 1;
+    const key = left <= 0 ? 'Broken' : left === 1 ? 'WornOne' : 'WornMany';
+    lines.push(esc(game.i18n.format(`NOQUARTER.AblativeArmor.${key}`, { count: left })));
+  }
   if (!lines.length) return;
 
-  const changes = { damage, stacks };
+  const changes = { damage, stacks, effect: hit.effect ?? null, wearsArmor };
   if (actor.isOwner) await applyChanges(actor, changes);
   else game.socket.emit(SOCKET, { action: 'applyHit', actorUuid: actor.uuid, changes });
 
@@ -307,14 +348,60 @@ export async function applyHit(actor, hit) {
  * Health is changed directly, so that the wound rules carry any damage beyond
  * 0 over (see NoQuarterActor#_preUpdate).
  * @param {Actor} actor
- * @param {{damage: number, stacks: {id: string, count: number|null}[]}} changes
+ * @param {{damage: number, stacks: {id: string, count: number|null}[], effect?: object|null, wearsArmor?: boolean}} changes
  */
-async function applyChanges(actor, { damage, stacks }) {
+async function applyChanges(actor, { damage, stacks, effect, wearsArmor }) {
   if (damage > 0) await actor.update({ 'system.health.value': actor.system.health.value - damage });
   for (const { id, count } of stacks) {
     if (count === null) await actor.toggleStatusEffect(id, { active: true });
     else await raiseStacks(actor, id, count);
   }
+  if (effect) await applySpellEffect(actor, effect);
+  if (wearsArmor) await removeStack(actor, 'ablativeArmor');
+}
+
+/**
+ * Put a spell on an actor as a temporary effect. Casting it on them again
+ * replaces it, so its time starts over. The time left is counted in world
+ * time, or in rounds for a spell that lasts rounds.
+ * @param {Actor} actor
+ * @param {{name: string, img: string, origin: string|null, duration: {value: number, units: string}}} effect
+ */
+async function applySpellEffect(actor, { name, img, origin, duration }) {
+  const previous = actor.effects.filter((e) => e.getFlag(SCOPE, 'spell') === name).map((e) => e.id);
+  await actor.createEmbeddedDocuments('ActiveEffect', [
+    {
+      name,
+      img,
+      origin,
+      // Without an expiry event it ends when its time is up, not at a turn's start.
+      duration: { value: duration.value, units: duration.units, expiry: null },
+      flags: { [SCOPE]: { spell: name } },
+    },
+  ]);
+  if (previous.length) await actor.deleteEmbeddedDocuments('ActiveEffect', previous);
+}
+
+/**
+ * When a spell's time is up, take it off the creature and say so in chat.
+ * Foundry marks effects as expired as the world clock moves on; this runs on
+ * the GM's client, and leaves effects that aren't spells alone.
+ * @param {ActiveEffect} effect
+ * @param {object} changed
+ */
+async function removeExpiredSpell(effect, changed) {
+  if (!game.users.activeGM?.isSelf || !changed.duration?.expired || !effect.getFlag(SCOPE, 'spell')) return;
+  const actor = effect.parent;
+  if (!actor?.effects.has(effect.id)) return;
+  await effect.delete();
+  const esc = foundry.utils.escapeHTML;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="no-quarter-roll no-quarter-hit-result">
+      <div class="roll-title"><strong>${esc(actor.name)}</strong></div>
+      <div>${esc(game.i18n.format('NOQUARTER.Spell.Expired', { name: effect.name }))}</div>
+    </div>`,
+  });
 }
 
 /**
@@ -336,10 +423,12 @@ function tokenAt(x, y) {
  */
 function hitFromDrop(data) {
   return {
+    degree: data.degree ?? '',
     damage: Number(data.damage) || 0,
     damageType: data.damageType ?? '',
     conditions: Array.isArray(data.conditions) ? data.conditions : [],
     ignoreDr: Number(data.ignoreDr) || 0,
+    effect: data.effect?.name && data.effect.duration ? data.effect : null,
     label: data.label ?? '',
   };
 }
@@ -350,6 +439,7 @@ function hitFromDrop(data) {
  */
 export function registerHits() {
   Hooks.on('renderChatMessageHTML', makeHitsDraggable);
+  Hooks.on('updateActiveEffect', removeExpiredSpell);
 
   Hooks.on('dropCanvasData', (canvas, data) => {
     if (data.type !== DRAG_TYPE) return;

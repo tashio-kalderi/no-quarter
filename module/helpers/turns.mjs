@@ -1,9 +1,12 @@
 /**
- * Side-based turn order. There is no initiative roll and no rounds. When the
+ * Side-based turn order. There is no initiative roll and no round order. When the
  * combat begins the GM declares which side (players or monsters) attacks first,
  * and turns then alternate between the sides. When it is a side's turn, that side picks who
  * goes. A combatant goes once until everyone else on their side has gone, then
  * that side unlocks and can go again.
+ *
+ * For timing only, such as how long a spell has left, a round passes once
+ * every player character has gone, and takes CONFIG.time.roundTime seconds.
  *
  * A combatant's own state lives in a flag on the combatant, so its owner (or the
  * GM) can change it. The state of the combat as a whole (which side is up, and
@@ -137,7 +140,10 @@ export function movementBlocker(token) {
  * @returns {Promise<Combatant>}
  */
 function setTurnState(combatant, state) {
-  return combatant.setFlag(SCOPE, 'turnState', state);
+  const flags = { turnState: state };
+  // Remembered after their side unlocks, until the round has passed (see `countRound`).
+  if (state === TURN_STATES.DONE) flags.goneThisRound = true;
+  return combatant.update({ flags: { [SCOPE]: flags } });
 }
 
 /**
@@ -211,6 +217,32 @@ export async function declareSide(combat, side) {
 /*  Referee                                     */
 /* -------------------------------------------- */
 
+/** Combats whose round is being finished, so that it's only counted once. */
+const countingRound = new Set();
+
+/**
+ * Once every player character still in the fight has gone, a round has passed:
+ * move the world clock on, which runs down the time left on spells. Monsters
+ * and allies don't count, unless the combat has no characters in it at all.
+ * @param {Combat} combat
+ */
+async function countRound(combat) {
+  if (!combat?.started || countingRound.has(combat.id)) return;
+  const characters = combat.combatants.filter((c) => c.actor?.type === 'character');
+  const members = (characters.length ? characters : combat.combatants).filter((c) => !c.isDefeated);
+  if (!members.length || !members.every((c) => c.getFlag(SCOPE, 'goneThisRound'))) return;
+  countingRound.add(combat.id);
+  try {
+    const updates = combat.combatants
+      .filter((c) => c.getFlag(SCOPE, 'goneThisRound'))
+      .map((c) => ({ _id: c.id, flags: { [SCOPE]: { goneThisRound: false } } }));
+    await combat.updateEmbeddedDocuments('Combatant', updates);
+    await game.time.advance(CONFIG.time.roundTime);
+  } finally {
+    countingRound.delete(combat.id);
+  }
+}
+
 /**
  * Unlock any side where everyone has gone, and hand the turn to the other side
  * when a combatant has just finished.
@@ -219,6 +251,7 @@ export async function declareSide(combat, side) {
  */
 async function refereeSides(combat, finishedSide = null) {
   if (!combat?.started) return;
+  countRound(combat);
 
   // Each side unlocks on its own, as soon as all of its members have gone.
   const unlocked = new Set();
@@ -247,8 +280,8 @@ async function refereeSides(combat, finishedSide = null) {
  */
 async function resetTurns(combat) {
   const updates = combat.combatants
-    .filter((c) => getTurnState(c) !== TURN_STATES.READY)
-    .map((c) => ({ _id: c.id, flags: { [SCOPE]: { turnState: TURN_STATES.READY } } }));
+    .filter((c) => getTurnState(c) !== TURN_STATES.READY || c.getFlag(SCOPE, 'goneThisRound'))
+    .map((c) => ({ _id: c.id, flags: { [SCOPE]: { turnState: TURN_STATES.READY, goneThisRound: false } } }));
   if (updates.length) await combat.updateEmbeddedDocuments('Combatant', updates);
   if (getActiveSide(combat)) await combat.unsetFlag(SCOPE, 'side');
 }

@@ -1,3 +1,4 @@
+import { openPartyOverview } from '../applications/party-overview.mjs';
 import {
   effectActions,
   prepareActiveEffectCategories,
@@ -134,8 +135,6 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       flags: actor.flags,
       config: CONFIG.NOQUARTER,
       isGM: game.user.isGM,
-      // A breather can't be taken mid-fight.
-      inCombat: actor.inStartedCombat,
       usesWounds: actor.usesWounds,
       maxWounds: actor.maxWounds,
       build: this._prepareBuild(),
@@ -728,14 +727,13 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   }
 
   /**
-   * Restore health and stamina and clear conditions, see NoQuarterActor#takeBreather.
+   * Open the party overview, where a breather is asked for (see helpers/breather.mjs).
    * @this {NoQuarterActorSheet}
    * @param {PointerEvent} event
    * @param {HTMLElement} target
    */
   static async #onBreather(event, target) {
-    if (!this.isEditable) return;
-    return this.actor.takeBreather();
+    return openPartyOverview();
   }
 
   /**

@@ -6,8 +6,9 @@ import { checkItemCreate, checkItemDelete, checkItemUpdate } from '../helpers/bu
 import { rankableAbilities } from '../helpers/racial-skills.mjs';
 import { racialSkillChoice } from '../helpers/progression.mjs';
 import { attackWithBox } from '../helpers/attack-builder.mjs';
-import { abilitySpells, postSpell, spellNote, spellTag, syncSpells } from '../helpers/spells.mjs';
+import { abilitySpells, askSpell, castableSpells, postSpell, spellEffect, spellNote, spellTag, syncSpells } from '../helpers/spells.mjs';
 import { useItem } from '../helpers/items.mjs';
+import { durationText, parseDuration } from '../helpers/durations.mjs';
 
 /**
  * Extend the basic Item with some very simple modifications.
@@ -57,7 +58,7 @@ export class NoQuarterItem extends Item {
     );
     const esc = foundry.utils.escapeHTML;
     const options = statusList()
-      .filter((s) => s.id && s.id !== 'dead' && !taken.has(s.id))
+      .filter((s) => s.id && s.id !== 'dead' && s.id !== 'ablativeArmor' && !taken.has(s.id))
       .map((s) => ({ id: s.id, name: game.i18n.localize(s.name) }))
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`);
@@ -176,6 +177,22 @@ export class NoQuarterItem extends Item {
 
     const range = foundry.utils.getProperty(changes, 'system.range');
     if (typeof range === 'string') foundry.utils.setProperty(changes, 'system.range', formatRange(range));
+
+    // A spell's duration is written out in full, so "10 min" becomes "10 minutes".
+    const duration = this.type === 'spell' ? foundry.utils.getProperty(changes, 'system.duration') : null;
+    for (const [tier, text] of Object.entries(duration ?? {})) {
+      if (!text?.trim()) {
+        duration[tier] = '';
+        continue;
+      }
+      const parsed = parseDuration(text);
+      if (!parsed) {
+        ui.notifications.warn(game.i18n.format('NOQUARTER.Duration.Invalid', { text }));
+        // Put the box back to what's saved.
+        this.sheet?.render();
+      }
+      duration[tier] = parsed ? durationText(parsed) : this.system.duration[tier];
+    }
 
     // An emptied attacks box goes back to a single attack.
     const attacks = foundry.utils.getProperty(changes, 'system.attacks');
@@ -376,6 +393,12 @@ export class NoQuarterItem extends Item {
       if (item.system.disabled) {
         return ui.notifications.warn(game.i18n.format('NOQUARTER.AbilityRank.DisabledWarn', { name: item.name }));
       }
+      // An ability with spells is used by casting one of them, so ask which.
+      // Without any yet, the ability itself is rolled.
+      if (!spell && item.system.spellMode && item.actor?.type === 'character') {
+        const spells = castableSpells(item);
+        if (spells.length) return (await askSpell(item, spells))?.roll();
+      }
       // Only full actions are rolled; post the others to chat instead.
       if (!item.system.chances) {
         const esc = foundry.utils.escapeHTML;
@@ -468,6 +491,8 @@ export class NoQuarterItem extends Item {
           : spell
             ? undefined
             : (degree, chances) => item.system.actionConditions(degree, chances),
+        // A spell that lasts can be dragged onto its target from the card.
+        effect: spell ? (degree, chances) => spellEffect(spell, degree, chances) : undefined,
         targets: !spell && item.system.inflictsOnSuccess ? item.system.targetCount : undefined,
         details: [spellTagText, cost ? game.i18n.format('NOQUARTER.Chat.StaminaPaid', { cost }) : ''].filter(Boolean),
       });

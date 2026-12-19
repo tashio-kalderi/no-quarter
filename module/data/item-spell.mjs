@@ -29,6 +29,10 @@ export default class NoQuarterSpell extends NoQuarterItemBase {
     schema.abilityId = new fields.StringField({ required: true, blank: true, initial: '' });
     // A cost of its own, in place of the ability's. Empty uses the ability's.
     schema.staminaCost = new fields.NumberField({ required: true, nullable: true, integer: true, initial: null, min: 0 });
+    // How long it lasts at each degree of success, such as "10 minutes".
+    // Empty reads it from the description (see helpers/spells.mjs).
+    const duration = () => new fields.StringField({ required: true, blank: true, initial: '' });
+    schema.duration = new fields.SchemaField({ regular: duration(), greater: duration(), extreme: duration() });
 
     return schema;
   }

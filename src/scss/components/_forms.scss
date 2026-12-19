@@ -83,13 +83,6 @@ h4 {
         width: 24px;
         height: 24px;
       }
-
-      // During combat, see the actor's inStartedCombat.
-      &.disabled {
-        cursor: default;
-        opacity: 0.4;
-        filter: grayscale(1);
-      }
     }
   }
 

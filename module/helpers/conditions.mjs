@@ -10,20 +10,31 @@ import { TURN_STATES } from './turns.mjs';
  * keeps Foundry's default toggle behavior untouched.
  *
  * Bleeding, Burning and Vulnerability count their value in stacks; Blessed
- * counts its uses.
+ * counts its uses, and Ablative Armor the hits it has left.
  * @type {string[]}
  */
-const STACKABLE_STATUS_IDS = ['bleeding', 'burning', 'vulnerable', 'bless'];
+const STACKABLE_STATUS_IDS = ['bleeding', 'burning', 'vulnerable', 'bless', 'ablativeArmor'];
 
 /**
  * No Quarter's conditions that Foundry doesn't have built in. They are added
  * to the status effects in registerStackableConditions.
- * @type {{id: string, name: string, img: string}[]}
+ *
+ * One that only comes from a boss boon names the boon's setting as `boon`. To
+ * keep the Token HUD uncluttered, it's only listed there for a boss with such
+ * a boon, or a creature that already has the status.
+ * @type {{id: string, name: string, img: string, boon?: string}[]}
  */
 const SYSTEM_STATUS_EFFECTS = [
   { id: 'slowed', name: 'NOQUARTER.Condition.Slowed', img: 'icons/svg/clockwork.svg' },
   { id: 'staggered', name: 'NOQUARTER.Condition.Staggered', img: 'icons/svg/falling.svg' },
   { id: 'vulnerable', name: 'NOQUARTER.Condition.Vulnerability', img: 'icons/svg/hazard.svg' },
+  // The armor's hits are handled in boons.mjs and damage.mjs.
+  {
+    id: 'ablativeArmor',
+    name: 'NOQUARTER.Condition.AblativeArmor',
+    img: 'icons/svg/shield.svg',
+    boon: 'ablativeHits',
+  },
 ];
 
 /**
@@ -37,6 +48,7 @@ const SYSTEM_STATUS_EFFECTS = [
  */
 const BENEFICIAL_STATUS_IDS = [
   'bless', 'regen', 'upgrade', 'invisible', 'fireShield', 'coldShield', 'magicShield', 'holyShield',
+  'ablativeArmor',
 ];
 
 const FLAG_SCOPE = 'no-quarter';
@@ -188,6 +200,21 @@ class NoQuarterTokenHUD extends foundry.applications.hud.TokenHUD {
   #pendingStatusIds = new Set();
 
   /**
+   * Leave out the statuses that come from a boon the creature doesn't have
+   * (see SYSTEM_STATUS_EFFECTS). An active one always stays, so it can be
+   * taken off.
+   * @inheritDoc
+   */
+  _getStatusEffectChoices() {
+    const choices = super._getStatusEffectChoices();
+    for (const [id, choice] of Object.entries(choices)) {
+      const boon = CONFIG.statusEffects[id]?.boon;
+      if (boon && !choice.isActive && !this.actor?.bossBoons(boon).length) delete choices[id];
+    }
+    return choices;
+  }
+
+  /**
    * Handle a click on a status effect icon, routing stackable statuses to
    * their own increment/decrement logic.
    * @this {NoQuarterTokenHUD}
@@ -293,12 +320,12 @@ class NoQuarterTokenHUD extends foundry.applications.hud.TokenHUD {
 const STACK_BADGE_FONT_SIZE = 64;
 
 /**
- * The stack count to show on a status icon: the stack count for a stackable
+ * The stack count to show with a status effect: the stack count for a stackable
  * status (1 included), or 0 for anything else.
  * @param {ActiveEffect} [effect]
  * @returns {number}
  */
-function iconStackCount(effect) {
+export function effectStackCount(effect) {
   if (effect?.statuses.size !== 1) return 0;
   const [statusId] = effect.statuses;
   if (!CONFIG.statusEffects[statusId]?.stackable) return 0;
@@ -329,7 +356,7 @@ function stackAwareToken(BaseToken) {
       const Text = foundry.canvas?.containers?.PreciseText ?? PIXI.Text;
       for (const icon of this.effects.children) {
         if (icon === this.effects.bg || icon === this.effects.overlay) continue;
-        const stacks = iconStackCount(activeEffects[icon.zIndex]);
+        const stacks = effectStackCount(activeEffects[icon.zIndex]);
         if (!stacks) continue;
         const badge = new PIXI.Container();
         badge.background = badge.addChild(new PIXI.Graphics());

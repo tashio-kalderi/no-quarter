@@ -1,0 +1,32 @@
+{
+  "_id": "NRuFlKZkGFeO7olZ",
+  "name": "Invigorate",
+  "type": "boon",
+  "img": "icons/svg/regen.svg",
+  "system": {
+    "description": "<p>Whenever the boss takes damage, it regains a use of one limited-use ability. If several of its abilities have uses spent, the GM picks which one. If none do, nothing happens.</p>",
+    "minLevel": null,
+    "grantsWounds": false,
+    "grantsAdvantage": false,
+    "rechargesOnDamage": true
+  },
+  "effects": [],
+  "folder": "NqSrdFldBossBoon",
+  "sort": 250000,
+  "ownership": {
+    "default": 0
+  },
+  "flags": {},
+  "_stats": {
+    "compendiumSource": null,
+    "duplicateSource": null,
+    "exportSource": null,
+    "coreVersion": "14.368",
+    "systemId": "no-quarter",
+    "systemVersion": "0.5.0",
+    "createdTime": null,
+    "modifiedTime": null,
+    "lastModifiedBy": null
+  },
+  "_key": "!items!NRuFlKZkGFeO7olZ"
+}

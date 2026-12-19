@@ -1,5 +1,8 @@
 export const NOQUARTER = {};
 
+/** How many seconds a round of combat takes. */
+NOQUARTER.roundSeconds = 6;
+
 /**
  * The set of Stats used within the system.
  * @type {Object}
@@ -254,6 +257,13 @@ NOQUARTER.damageTypes = {
  * @type {number}
  */
 NOQUARTER.monsterMaxWounds = 3;
+
+/**
+ * The chance, in percent, of a wandering encounter on the first breather, and
+ * how much each breather since adds to it (see helpers/breather.mjs).
+ * @type {number}
+ */
+NOQUARTER.wanderingEncounterChance = 10;
 
 /**
  * Monster sizes and the token size (in grid squares) each one sets, as in

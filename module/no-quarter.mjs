@@ -8,6 +8,7 @@ import { NoQuarterItemSheet } from './sheets/item-sheet.mjs';
 import { NoQuarterCombatTracker } from './applications/combat-tracker.mjs';
 import { ProgressionConfig } from './applications/progression-config.mjs';
 import { CharacterBuilder, registerCharacterBuilder } from './applications/character-builder.mjs';
+import { openPartyOverview, registerPartyOverview } from './applications/party-overview.mjs';
 // Import helper/utility classes and constants.
 import { preloadHandlebarsTemplates } from './helpers/templates.mjs';
 import { NOQUARTER } from './helpers/config.mjs';
@@ -37,6 +38,7 @@ Hooks.once('init', function () {
     NoQuarterActor,
     NoQuarterItem,
     CharacterBuilder,
+    openPartyOverview,
     rollItemMacro,
   };
 
@@ -53,6 +55,9 @@ Hooks.once('init', function () {
   // The step-by-step character builder opens for new characters and on level-up.
   registerCharacterBuilder();
 
+  // The characters in the scene at a glance, and where a breather is asked for.
+  registerPartyOverview();
+
   // Show wounds on tokens.
   registerWoundBadge();
 
@@ -64,6 +69,10 @@ Hooks.once('init', function () {
   // first and the sides then take turns, see helpers/turns.mjs.
   CONFIG.ui.combat = NoQuarterCombatTracker;
   registerTurnOrder();
+
+  // A round of combat takes 6 seconds of world time, see `countRound` in
+  // helpers/turns.mjs for when one has passed.
+  CONFIG.time.roundTime = NOQUARTER.roundSeconds;
 
   // Color a combatant's movement ruler green/yellow/red against their Speed
   // stat while it's their active turn.
@@ -148,18 +157,6 @@ Hooks.once('ready', function () {
     if (!game.users.activeGM?.isSelf) return;
     for (const combatant of combat.combatants) combatant.actor?.resetAbilityUses();
   });
-
-  // The Breather button is disabled while a character is in a started combat,
-  // so open character sheets redraw when that might have changed.
-  const refreshCharacterSheets = () => {
-    for (const app of foundry.applications.instances.values()) {
-      if (app instanceof NoQuarterActorSheet && app.actor.type === 'character' && app.rendered) app.render();
-    }
-  };
-  Hooks.on('updateCombat', (combat, changed) => {
-    if ('round' in changed) refreshCharacterSheets();
-  });
-  for (const hook of ['deleteCombat', 'createCombatant', 'deleteCombatant']) Hooks.on(hook, refreshCharacterSheets);
 
   // Wait to register hotbar drop hook on ready so that modules could register earlier if they want to
   Hooks.on('hotbarDrop', (bar, data, slot) => createItemMacro(data, slot));

@@ -1,0 +1,49 @@
+<section class="overview-roster">
+  {{#each characters as |character|}}
+  <article class="overview-character state-{{character.state}}" data-actor-uuid="{{character.uuid}}">
+    <img class="overview-portrait" src="{{character.img}}" alt="" width="56" height="56"/>
+    <div class="overview-details">
+      <header class="overview-heading">
+        {{#if character.canOpen}}
+        <a class="overview-name" data-action="openSheet">{{character.name}}</a>
+        {{else}}
+        <span class="overview-name">{{character.name}}</span>
+        {{/if}}
+        {{#if character.players}}<span class="overview-players">{{character.players}}</span>{{/if}}
+        <span class="overview-state">{{character.stateLabel}}</span>
+        {{#if @root.isGM}}
+        <button type="button" class="overview-give" data-action="giveBreather"
+          data-tooltip="{{localize 'NOQUARTER.Breather.GiveHint'}}" aria-label="{{localize 'NOQUARTER.Breather.Give'}}">
+          <i class="fa-solid fa-campground"></i>
+        </button>
+        {{/if}}
+      </header>
+      <div class="overview-resources">
+        <div class="overview-bar health">
+          <div class="overview-fill" style="width: {{character.health.pct}}%"></div>
+          <span>{{localize "NOQUARTER.Overview.Health"}} {{character.health.value}} / {{character.health.max}}</span>
+        </div>
+        <div class="overview-bar stamina">
+          <div class="overview-fill" style="width: {{character.stamina.pct}}%"></div>
+          <span>{{localize "NOQUARTER.Overview.Stamina"}} {{character.stamina.value}} / {{character.stamina.max}}</span>
+        </div>
+        <div class="overview-wounds {{#if character.wounds}}wounded{{/if}}">
+          {{localize "NOQUARTER.Overview.Wounds"}} {{character.wounds}} / {{character.maxWounds}}
+        </div>
+      </div>
+      {{#if character.effects}}
+      <ul class="overview-effects">
+        {{#each character.effects as |effect|}}
+        <li class="overview-effect {{effect.kind}}">
+          <img src="{{effect.img}}" alt="" width="16" height="16"/>
+          {{effect.name}}{{#if effect.stacks}} <strong>{{effect.stacks}}</strong>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </div>
+  </article>
+  {{else}}
+  <p class="overview-empty">{{localize "NOQUARTER.Overview.Empty"}}</p>
+  {{/each}}
+</section>

@@ -191,6 +191,16 @@
   }
 }
 
+// The dialog for picking which of an ability's spells to cast, one button each.
+.spell-cast-picker .form-footer {
+  flex-direction: column;
+  align-items: stretch;
+
+  button {
+    flex: none;
+  }
+}
+
 // The dialog for picking an ability's spells, such as Hedge Magic's.
 .spell-picker .spell-choices {
   display: flex;
