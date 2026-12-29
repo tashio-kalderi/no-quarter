@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## 0.5.2
 
 - Traps: a new Trap actor type, with a level, a category (Simple or Complex), a difficulty (Easy, Medium or Hard), the stat or stats for the check against it, its damage, Physical or Magic damage type, an Effects and Notes box and a description. The sheet shows what a failure and each degree of success cost for that difficulty, with part damage rounded down. The damage is typed in by hand. In combat, traps are always on the monsters' side of the tracker. They have no health, so hits can't be dropped on them, and they can't have items.
 - Traps: a Trigger Trap button on the sheet posts a card to chat with a save button for each of the trap's stats. Clicking one rolls the save for your selected token, or else your own character, and applies the result: damage less PDR or MDR, or a wound on a failure against a Hard trap. On a failure the Effects and Notes text is shown and any conditions named in it, such as "Poisoned for 1d4 turns", are applied. A critical success counts as an Extreme success, and a critical failure as a failure. Each creature saves once per card; trigger the trap again for a new one. The GM's client applies the result when the creature isn't yours.
