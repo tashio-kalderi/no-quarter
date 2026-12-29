@@ -93,7 +93,7 @@ async function applyEnd(actor, statusId, amount) {
  * else their own character.
  * @returns {Actor|null}
  */
-function checkingActor() {
+export function checkingActor() {
   return canvas.tokens?.controlled[0]?.actor ?? game.user.character ?? null;
 }
 

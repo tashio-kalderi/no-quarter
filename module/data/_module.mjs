@@ -2,6 +2,7 @@
 export { default as NoQuarterActorBase } from './base-actor.mjs';
 export { default as NoQuarterCharacter } from './actor-character.mjs';
 export { default as NoQuarterNPC } from './actor-npc.mjs';
+export { default as NoQuarterTrap } from './actor-trap.mjs';
 
 // Export Items
 export { default as NoQuarterItemBase } from './base-item.mjs';

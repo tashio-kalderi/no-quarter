@@ -29,6 +29,7 @@
 
 /* Party overview window */
 @import 'components/overview';
+@import 'components/importer';
 
 /* Styles limited to No Quarter sheets */
 .no-quarter {
@@ -38,6 +39,7 @@
   @import 'components/build';
   @import 'components/skills';
   @import 'components/npc';
+  @import 'components/trap';
   @import 'components/resource';
   @import 'components/items';
   @import 'components/effects';

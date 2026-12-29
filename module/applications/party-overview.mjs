@@ -14,6 +14,7 @@ import {
   setBreatherCount,
   voteActors,
 } from '../helpers/breather.mjs';
+import { CLOCK_STEPS, advanceClock, clockTime, setClock } from '../helpers/clock.mjs';
 import { effectStackCount, isBeneficial } from '../helpers/conditions.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -21,9 +22,10 @@ const TEMPLATES = 'systems/no-quarter/templates/overview';
 
 /**
  * The party overview: the active characters in the scene being viewed, with
- * their health, stamina, wounds and conditions, and the breather controls (see
- * helpers/breather.mjs). Everyone can open it; only the GM sees the encounter
- * chance and the controls that change it.
+ * their health, stamina, wounds and conditions, the game clock (see
+ * helpers/clock.mjs) and the breather controls (see helpers/breather.mjs).
+ * Everyone can open it; only the GM can change the clock, and sees the
+ * encounter chance and the controls that change it.
  */
 export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -43,10 +45,13 @@ export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
       countDown: () => setBreatherCount(breatherCount() - 1),
       countUp: () => setBreatherCount(breatherCount() + 1),
       countReset: () => setBreatherCount(0),
+      advanceClock: (event, target) => advanceClock(Number(target.dataset.seconds)),
+      setClock: () => setClock(),
     },
   };
 
   static PARTS = {
+    clock: { template: `${TEMPLATES}/clock.hbs` },
     roster: { template: `${TEMPLATES}/roster.hbs`, scrollable: [''] },
     breather: { template: `${TEMPLATES}/breather.hbs` },
   };
@@ -56,7 +61,10 @@ export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
     context = await super._preparePartContext(partId, context, options);
     context.isGM = game.user.isGM;
     if (partId === 'roster') context.characters = sceneCharacters().map((actor) => this._prepareCharacter(actor));
-    else if (partId === 'breather') Object.assign(context, await this._prepareBreather());
+    else if (partId === 'clock') {
+      Object.assign(context, clockTime());
+      context.steps = CLOCK_STEPS.map(({ seconds, label }) => ({ seconds, label: game.i18n.localize(label) }));
+    } else if (partId === 'breather') Object.assign(context, await this._prepareBreather());
     return context;
   }
 
@@ -237,6 +245,7 @@ export function registerPartyOverview() {
     }, 50);
   const redrawRoster = redraw(['roster']);
   const redrawAll = redraw(['roster', 'breather']);
+  Hooks.on('updateWorldTime', redraw(['clock']));
 
   registerBreather(() => {
     redrawAll();

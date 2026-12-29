@@ -51,7 +51,18 @@ export function invigorate(actor, boon) {
  * @returns {Item[]}
  */
 function spentAbilities(actor) {
-  return actor.items.filter((i) => i.type === 'ability' && i.system.uses && i.system.remaining < i.system.uses);
+  const spent = actor.items.filter((i) => i.type === 'ability' && i.system.uses && i.system.remaining < i.system.uses);
+  // Abilities that share their uses are one choice: the first of them stands for the group.
+  return spent.filter((i) => !i.system.sharedWith.some((other) => spent.indexOf(other) > -1 && spent.indexOf(other) < spent.indexOf(i)));
+}
+
+/**
+ * An ability's name, with the others that share its uses: "Claw/Spit".
+ * @param {Item} ability
+ * @returns {string}
+ */
+function groupName(ability) {
+  return [ability, ...ability.system.sharedWith].map((a) => a.name).join('/');
 }
 
 /**
@@ -67,12 +78,12 @@ async function rechargeOne(actor, boon) {
 
   const { uses, used } = ability.system;
   // `used` can be above `uses` if the maximum was lowered; count from the maximum.
-  await ability.update({ 'system.used': Math.min(used, uses) - 1 });
+  await ability.setUsesSpent({ 'system.used': Math.min(used, uses) - 1 });
 
   const esc = foundry.utils.escapeHTML;
   const text = game.i18n.format('NOQUARTER.Invigorate.Regained', {
     name: actor.name,
-    ability: ability.name,
+    ability: groupName(ability),
     remaining: ability.system.remaining,
     uses,
   });
@@ -96,7 +107,7 @@ async function rechargeOne(actor, boon) {
 async function chooseAbility(actor, boon, spent) {
   const esc = foundry.utils.escapeHTML;
   const options = spent.map((a) => {
-    const label = `${a.name} (${a.system.remaining}/${a.system.uses})`;
+    const label = `${groupName(a)} (${a.system.remaining}/${a.system.uses})`;
     return `<option value="${a.id}">${esc(label)}</option>`;
   });
   const id = await foundry.applications.api.DialogV2.prompt({

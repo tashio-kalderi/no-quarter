@@ -266,6 +266,12 @@ NOQUARTER.monsterMaxWounds = 3;
 NOQUARTER.wanderingEncounterChance = 10;
 
 /**
+ * How many minutes of game time the party's breather takes.
+ * @type {number}
+ */
+NOQUARTER.breatherMinutes = 10;
+
+/**
  * Monster sizes and the token size (in grid squares) each one sets, as in
  * D&D and Pathfinder 2e.
  * @type {Object}
@@ -277,6 +283,33 @@ NOQUARTER.sizes = {
   lg: { label: 'NOQUARTER.Size.Large', token: 2 },
   huge: { label: 'NOQUARTER.Size.Huge', token: 3 },
   grg: { label: 'NOQUARTER.Size.Gargantuan', token: 4 },
+};
+
+/**
+ * The two kinds of trap.
+ * @type {Object}
+ */
+NOQUARTER.trapCategories = {
+  simple: 'NOQUARTER.Trap.Category.simple',
+  complex: 'NOQUARTER.Trap.Category.complex',
+};
+
+/**
+ * How hard a trap is, and what each result of the check against it costs:
+ * the trap's damage divided by `divisor`, or a number of wounds. A result
+ * that isn't listed costs nothing.
+ * @type {Object}
+ */
+NOQUARTER.trapDifficulties = {
+  easy: { label: 'NOQUARTER.Trap.Difficulty.easy', results: { failure: { divisor: 1 } } },
+  medium: {
+    label: 'NOQUARTER.Trap.Difficulty.medium',
+    results: { failure: { divisor: 1 }, regular: { divisor: 2 } },
+  },
+  hard: {
+    label: 'NOQUARTER.Trap.Difficulty.hard',
+    results: { failure: { wounds: 1 }, regular: { divisor: 1 }, greater: { divisor: 2 } },
+  },
 };
 
 /**

@@ -1,0 +1,64 @@
+{{!-- What will be created from the pasted text, with anything that couldn't be read. --}}
+<section class="importer-preview">
+  {{#each monsters as |m|}}
+    <article class="importer-monster">
+      <header>
+        <strong>{{m.name}}</strong>
+        <span>{{localize 'NOQUARTER.Importer.Level' level=m.level}}{{#if m.isBoss}} · {{localize 'NOQUARTER.Importer.Boss'}}{{/if}}</span>
+      </header>
+      <div class="importer-identity">{{m.sizeLabel}} · {{#if m.alignment}}{{m.alignment}}{{else}}—{{/if}} · {{#if m.creatureType}}{{m.creatureType}}{{else}}—{{/if}}</div>
+      <div class="importer-stats">
+        <span><b>Health</b> {{#if m.health}}{{m.health}}{{else}}—{{/if}}</span>
+        <span><b>PDR</b> {{m.pdr}}</span>
+        <span><b>MDR</b> {{m.mdr}}</span>
+        {{#if m.speed}}<span><b>Speed</b> {{m.speed}}</span>{{/if}}
+        <span><b>Stats</b> {{m.chancesLabel}}</span>
+      </div>
+      {{#if m.abilities.length}}
+        <table class="importer-abilities">
+          <thead>
+            <tr><th>Name</th><th>Type</th><th>Range</th><th>Uses</th><th>Attacks</th><th>Damage</th><th>Effect</th></tr>
+          </thead>
+          <tbody>
+            {{#each m.abilities as |a|}}
+              <tr>
+                <td>{{a.name}}</td>
+                <td>{{a.typeLabel}}</td>
+                <td>{{a.range}}</td>
+                <td>{{#if a.uses}}{{a.uses}}{{#if a.sharedUses}} <i class="fa-solid fa-link" data-tooltip="{{localize 'NOQUARTER.Importer.SharedWith' names=a.sharedUses}}"></i>{{/if}}{{else}}∞{{/if}}</td>
+                <td>{{a.attacks}}</td>
+                <td>{{a.damage}}</td>
+                <td>{{a.effect}}</td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      {{/if}}
+      {{#if m.boons.length}}
+        <ul class="importer-boons">
+          {{#each m.boons as |b|}}
+            <li>
+              <strong>{{b.name}}</strong>
+              {{#if b.srd}}
+                <span class="importer-tag" data-tooltip="{{localize 'NOQUARTER.Importer.SrdBoonHint'}}">{{localize 'NOQUARTER.Importer.SrdBoon'}}</span>
+              {{else}}
+                <span class="importer-tag new" data-tooltip="{{localize 'NOQUARTER.Importer.NewBoonHint'}}">{{localize 'NOQUARTER.Importer.NewBoon'}}</span>
+                {{b.description}}
+              {{/if}}
+              {{#if b.differs}}
+                <p class="importer-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{localize 'NOQUARTER.Importer.BoonDiffers'}}</p>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ul>
+      {{/if}}
+      {{#each m.warnings as |w|}}
+        <p class="importer-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{w}}</p>
+      {{/each}}
+    </article>
+  {{else}}
+    <p class="importer-empty">
+      {{#if hasText}}{{localize 'NOQUARTER.Importer.NothingFound'}}{{else}}{{localize 'NOQUARTER.Importer.Empty'}}{{/if}}
+    </p>
+  {{/each}}
+</section>

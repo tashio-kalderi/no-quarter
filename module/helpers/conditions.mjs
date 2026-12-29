@@ -655,7 +655,8 @@ export function registerConditionTurnEffects() {
     if (!game.users.activeGM?.isSelf) return;
     const state = changed.flags?.[FLAG_SCOPE]?.turnState;
     const actor = combatant.actor;
-    if (!actor) return;
+    // A trap has no health for these to change.
+    if (!actor?.system.health) return;
 
     if (state === TURN_STATES.ACTIVE) {
       await combatant.setFlag(FLAG_SCOPE, SNAPSHOT_FLAG, captureHealthSnapshot(actor));

@@ -149,7 +149,7 @@ export async function resolveEncounter(interrupt) {
 
 /**
  * Give one character a breather directly, after confirming: no vote, no
- * encounter roll, and the count stays as it is. Allowed in combat. GM only.
+ * encounter roll, and the count and the clock stay as they are. Allowed in combat. GM only.
  * @param {Actor} actor
  */
 export async function giveBreather(actor) {
@@ -217,7 +217,7 @@ const HANDLERS = {
       await post('NOQUARTER.Breather.Interrupted');
       return;
     }
-    await recover(await voteActors(vote));
+    await completeBreather(await voteActors(vote));
     await post('NOQUARTER.Breather.EncounterLater', {}, { gmOnly: true });
   },
 };
@@ -257,7 +257,7 @@ async function proceed(vote) {
   }
   await saveVote(null);
   await setBreatherCount(count + 1);
-  await recover(actors);
+  await completeBreather(actors);
   // A plain message rather than a roll: players are shown that a whispered
   // roll was made, and this one is secret.
   await post('NOQUARTER.Breather.NoEncounter', { roll, chance, next: encounterChance(count + 1) }, { gmOnly: true });
@@ -278,6 +278,16 @@ async function saveVote(vote) {
 export async function voteActors(vote) {
   const actors = await Promise.all(vote.actors.map((uuid) => fromUuid(uuid)));
   return actors.filter(Boolean);
+}
+
+/**
+ * Finish the party's breather: everyone recovers and the time it takes passes.
+ * @param {Actor[]} actors
+ */
+async function completeBreather(actors) {
+  if (!actors.length) return;
+  await recover(actors);
+  await game.time.advance(CONFIG.NOQUARTER.breatherMinutes * 60);
 }
 
 /**

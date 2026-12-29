@@ -19,10 +19,15 @@
       </span>
     </div>
   </div>
-  <div class="grid grid-3col">
+  <div class="grid grid-4col">
     <div class="grid-span-1">
       <label class="resource-label">Uses per combat</label>
       <input type="text" name="system.uses" value="{{system.uses}}" data-dtype="Number"/>
+    </div>
+    {{!-- Abilities with the same name here share their uses, such as Claw and Spit. --}}
+    <div class="grid-span-1">
+      <label class="resource-label" data-tooltip="{{localize 'NOQUARTER.SharedUses.Hint'}}">{{localize 'NOQUARTER.SharedUses.Label'}}</label>
+      <input type="text" name="system.sharedUses" value="{{system.sharedUses}}" placeholder="{{localize 'NOQUARTER.SharedUses.Placeholder'}}"/>
     </div>
     <div class="grid-span-1">
       <label class="resource-label">Attacks per use</label>

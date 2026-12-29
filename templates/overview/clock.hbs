@@ -1,0 +1,19 @@
+<section class="overview-clock">
+  <div class="clock-time">
+    <i class="fa-solid fa-clock" inert></i>
+    <span>{{localize "NOQUARTER.Clock.Day" day=day}}</span>
+    <strong>{{time}}</strong>
+  </div>
+  {{#if isGM}}
+  <div class="clock-controls">
+    {{#each steps as |step|}}
+    <button type="button" data-action="advanceClock" data-seconds="{{step.seconds}}"
+      data-tooltip="{{localize 'NOQUARTER.Clock.AdvanceHint' time=step.label}}">+{{step.label}}</button>
+    {{/each}}
+    <button type="button" data-action="setClock" data-tooltip="{{localize 'NOQUARTER.Clock.Set'}}"
+      aria-label="{{localize 'NOQUARTER.Clock.Set'}}">
+      <i class="fa-solid fa-pen"></i>
+    </button>
+  </div>
+  {{/if}}
+</section>

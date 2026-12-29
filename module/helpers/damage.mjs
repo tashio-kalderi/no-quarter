@@ -153,7 +153,7 @@ export function basicDamageType(basicKey) {
  * @param {string} id
  * @returns {string} A status effect's name.
  */
-function conditionName(id) {
+export function conditionName(id) {
   const status = statusList().find((s) => s.id === id);
   return status ? game.i18n.localize(status.name) : id;
 }
@@ -239,11 +239,17 @@ function askDamageType() {
  *
  * Ablative Armor (a boss boon) negates a plain success that would harm the
  * actor, and loses one of its hits to each better one, which applies in full.
+ * A trap (see helpers/traps.mjs) can also give wounds outright, add lines of
+ * its own to the message, and put flags on it.
  * @param {Actor} actor
- * @param {{degree?: string, damage: number|null, damageType: string, conditions: {id: string, formula: string|null}[], ignoreDr?: number, effect?: object|null, label: string}} hit
+ * @param {{degree?: string, damage: number|null, damageType: string, conditions: {id: string, formula: string|null}[], ignoreDr?: number, effect?: object|null, wounds?: number, notes?: string[], flags?: object, label: string}} hit
  */
 export async function applyHit(actor, hit) {
   if (!actor) return;
+  // A trap has no health.
+  if (!actor.system.health) {
+    return ui.notifications.warn(game.i18n.format('NOQUARTER.Hit.NoHealth', { name: actor.name }));
+  }
   if (!actor.isOwner && !game.users.activeGM) {
     return ui.notifications.warn(game.i18n.format('NOQUARTER.Hit.NoGM', { name: actor.name }));
   }
@@ -291,6 +297,14 @@ export async function applyHit(actor, hit) {
     lines.push(`${esc(game.i18n.format('NOQUARTER.Hit.Damage', { damage, type }))}${esc(breakdown)}`);
   }
 
+  // Wounds given outright skip health and damage reduction. A monster that
+  // doesn't use wounds has none to gain, so that's left to the GM.
+  const wounds = actor.usesWounds ? (hit.wounds ?? 0) : 0;
+  if (hit.wounds) {
+    const key = wounds ? 'NOQUARTER.Hit.TakesWounds' : 'NOQUARTER.Hit.NoWounds';
+    lines.push(esc(game.i18n.format(key, { count: hit.wounds })));
+  }
+
   // Each target rolls its own stacks. They don't add to the stacks it already
   // has: the larger number applies (see raiseStacks).
   const rolls = [];
@@ -323,9 +337,10 @@ export async function applyHit(actor, hit) {
     const key = left <= 0 ? 'Broken' : left === 1 ? 'WornOne' : 'WornMany';
     lines.push(esc(game.i18n.format(`NOQUARTER.AblativeArmor.${key}`, { count: left })));
   }
+  for (const note of hit.notes ?? []) lines.push(esc(note));
   if (!lines.length) return;
 
-  const changes = { damage, stacks, effect: hit.effect ?? null, wearsArmor };
+  const changes = { damage, stacks, effect: hit.effect ?? null, wearsArmor, wounds };
   if (actor.isOwner) await applyChanges(actor, changes);
   else game.socket.emit(SOCKET, { action: 'applyHit', actorUuid: actor.uuid, changes });
 
@@ -337,6 +352,7 @@ export async function applyHit(actor, hit) {
         ${lines.map((line) => `<div>${line}</div>`).join('')}
       </div>`,
       rolls,
+      flags: hit.flags ?? {},
       sound: rolls.length ? CONFIG.sounds.dice : undefined,
     },
     { messageMode: game.settings.get('core', 'messageMode') }
@@ -348,10 +364,11 @@ export async function applyHit(actor, hit) {
  * Health is changed directly, so that the wound rules carry any damage beyond
  * 0 over (see NoQuarterActor#_preUpdate).
  * @param {Actor} actor
- * @param {{damage: number, stacks: {id: string, count: number|null}[], effect?: object|null, wearsArmor?: boolean}} changes
+ * @param {{damage: number, stacks: {id: string, count: number|null}[], effect?: object|null, wearsArmor?: boolean, wounds?: number}} changes
  */
-async function applyChanges(actor, { damage, stacks, effect, wearsArmor }) {
+async function applyChanges(actor, { damage, stacks, effect, wearsArmor, wounds = 0 }) {
   if (damage > 0) await actor.update({ 'system.health.value': actor.system.health.value - damage });
+  if (wounds > 0) await actor.update({ 'system.wounds': actor.system.wounds + wounds });
   for (const { id, count } of stacks) {
     if (count === null) await actor.toggleStatusEffect(id, { active: true });
     else await raiseStacks(actor, id, count);

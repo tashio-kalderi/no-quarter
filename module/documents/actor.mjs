@@ -89,6 +89,16 @@ export class NoQuarterActor extends Actor {
   }
 
   /**
+   * A new trap gets Foundry's trap icon.
+   * @override
+   */
+  static getDefaultArtwork(actorData) {
+    if (actorData?.type !== 'trap') return super.getDefaultArtwork(actorData);
+    const img = 'icons/svg/trap.svg';
+    return { img, texture: { src: img } };
+  }
+
+  /**
    * The token size, in grid squares, for a monster's size.
    * @param {string} size   A key of NOQUARTER.sizes
    * @returns {{width: number, height: number}|undefined}
@@ -102,7 +112,8 @@ export class NoQuarterActor extends Actor {
    * A new character's tokens are linked to it, so every token is the same
    * character as the sheet. Foundry leaves tokens unlinked by default, which
    * makes each token its own copy. A new monster's tokens start at the size
-   * for its size. Either way, a copy or an import keeps its own setting.
+   * for its size, and a new trap's are hostile. Any copy or import keeps its
+   * own setting.
    * @override
    */
   async _preCreate(data, options, user) {
@@ -110,6 +121,9 @@ export class NoQuarterActor extends Actor {
     if (allowed === false) return false;
     if (this.type === 'character' && data.prototypeToken?.actorLink === undefined) {
       this.updateSource({ 'prototypeToken.actorLink': true });
+    }
+    if (this.type === 'trap' && data.prototypeToken?.disposition === undefined) {
+      this.updateSource({ 'prototypeToken.disposition': CONST.TOKEN_DISPOSITIONS.HOSTILE });
     }
     if (this.type !== 'npc' || data.prototypeToken?.width !== undefined) return;
     const size = NoQuarterActor.tokenSize(this.system.size);
@@ -210,6 +224,8 @@ export class NoQuarterActor extends Actor {
    * @type {boolean}
    */
   get #isDead() {
+    // A trap has no health to run out of.
+    if (!this.system.health) return false;
     const max = this.maxWounds;
     return this.usesWounds ? max > 0 && this.system.wounds >= max : this.system.health.value <= 0;
   }

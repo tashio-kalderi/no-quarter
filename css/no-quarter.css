@@ -351,6 +351,11 @@
   padding: 0 6px;
 }
 
+.no-quarter-trap .nq-trap-save {
+  width: 100%;
+  margin-top: 4px;
+}
+
 .spell-cast-picker .form-footer {
   flex-direction: column;
   align-items: stretch;
@@ -698,6 +703,36 @@
   max-height: 60vh;
   overflow-y: auto;
 }
+.party-overview .overview-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+.party-overview .clock-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-16);
+}
+.party-overview .clock-time strong {
+  font-variant-numeric: tabular-nums;
+}
+.party-overview .clock-controls {
+  display: flex;
+  gap: 4px;
+}
+.party-overview .clock-controls button {
+  flex: none;
+  width: auto;
+  height: 26px;
+  min-height: 0;
+  padding: 0 8px;
+}
 .party-overview .overview-empty {
   margin: 12px 0;
   text-align: center;
@@ -853,6 +888,9 @@
 .party-overview .breather-start {
   width: 100%;
 }
+.party-overview .breather-start:disabled {
+  pointer-events: none;
+}
 .party-overview .breather-start img {
   flex: none;
   border: none;
@@ -908,6 +946,120 @@
 .party-overview .breather-count .breather-chance {
   margin-left: auto;
   font-weight: bold;
+}
+
+.monster-importer .window-content {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) 3fr;
+  gap: 10px;
+  overflow: hidden;
+}
+.monster-importer .importer-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.monster-importer .importer-input .hint {
+  margin: 0;
+  font-size: var(--font-size-12);
+  font-style: italic;
+}
+.monster-importer .importer-input textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-12);
+  tab-size: 4;
+}
+.monster-importer .importer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.monster-importer .importer-footer label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.monster-importer .importer-footer button {
+  flex: none;
+  width: auto;
+  padding: 0 12px;
+}
+.monster-importer .importer-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.monster-importer .importer-empty {
+  margin: 12px 0;
+  text-align: center;
+  font-style: italic;
+}
+.monster-importer .importer-monster {
+  flex: none;
+  padding: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
+.monster-importer .importer-monster header {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-16);
+}
+.monster-importer .importer-identity {
+  font-style: italic;
+}
+.monster-importer .importer-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0;
+}
+.monster-importer .importer-abilities {
+  width: 100%;
+  margin: 4px 0;
+  font-size: var(--font-size-12);
+  border-collapse: collapse;
+}
+.monster-importer .importer-abilities th,
+.monster-importer .importer-abilities td {
+  padding: 2px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+.monster-importer .importer-boons {
+  margin: 4px 0;
+  padding-left: 16px;
+  font-size: var(--font-size-12);
+}
+.monster-importer .importer-boons li {
+  margin: 2px 0;
+}
+.monster-importer .importer-tag {
+  display: inline-block;
+  padding: 0 4px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  font-size: var(--font-size-10);
+  text-transform: uppercase;
+}
+.monster-importer .importer-tag.new {
+  border-style: dashed;
+}
+.monster-importer .importer-warning {
+  margin: 2px 0;
+  color: #8b3a00;
+  font-size: var(--font-size-12);
+}
+
+.no-quarter-import-monsters {
+  flex: 1 1 100%;
 }
 
 /* Styles limited to No Quarter sheets */
@@ -1446,6 +1598,11 @@
   align-items: center;
   gap: 4px;
 }
+.no-quarter .monster-abilities .ability-uses .shared-uses {
+  flex: none;
+  font-size: var(--font-size-11);
+  opacity: 0.7;
+}
 .no-quarter .monster-abilities .uses-reset {
   margin-left: 4px;
 }
@@ -1513,6 +1670,41 @@
 }
 .no-quarter .boons-list .boons-empty {
   padding: 4px 0;
+  font-style: italic;
+  opacity: 0.75;
+}
+.no-quarter .trap-identity {
+  margin: 4px 0;
+}
+.no-quarter .trap-identity input[type=text],
+.no-quarter .trap-identity select {
+  min-width: 0;
+  width: 100%;
+}
+.no-quarter .trap-trigger {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.no-quarter .trap textarea {
+  resize: vertical;
+}
+.no-quarter .trap-check multi-checkbox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.no-quarter .trap-outcomes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.no-quarter .trap-outcomes li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+.no-quarter .trap-no-damage {
   font-style: italic;
   opacity: 0.75;
 }

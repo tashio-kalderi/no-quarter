@@ -42,11 +42,13 @@
     {{/if}}
   </div>
   {{else}}
-  <button type="button" class="breather-start" data-action="requestBreather" {{disabled blocked}}>
-    <img src="systems/no-quarter/assets/icons/breather.png" alt="" width="24" height="24"/>
-    {{localize "NOQUARTER.Breather.Take"}}
-  </button>
-  <p class="hint">{{startHint}}</p>
+  {{!-- The tooltip is on a wrapper so that it also shows while the button is disabled, to say why. --}}
+  <div data-tooltip="{{startHint}}">
+    <button type="button" class="breather-start" data-action="requestBreather" {{disabled blocked}}>
+      <img src="systems/no-quarter/assets/icons/breather.png" alt="" width="24" height="24"/>
+      {{localize "NOQUARTER.Breather.Take"}}
+    </button>
+  </div>
   {{/if}}
 
   {{#if isGM}}

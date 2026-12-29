@@ -1,0 +1,25 @@
+<section class="tab trap {{tab.cssClass}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+  <button type="button" class="trap-trigger" data-action="triggerTrap" data-tooltip="{{localize 'NOQUARTER.Trap.TriggerHint'}}">
+    <i class="fa-solid fa-burst"></i> {{localize 'NOQUARTER.Trap.Trigger'}}
+  </button>
+
+  <h3 data-tooltip="{{localize 'NOQUARTER.Trap.CheckHint'}}">{{localize 'NOQUARTER.Trap.Check'}}</h3>
+  <div class="trap-check">
+    {{formInput checkStatsField value=checkStatsValue type="checkboxes" choices=config.stats localize=true}}
+  </div>
+
+  <h3 data-tooltip="{{localize 'NOQUARTER.Trap.EffectHint'}}">{{localize 'NOQUARTER.Trap.Effect'}}</h3>
+  <textarea name="system.effect" rows="3" placeholder="{{localize 'NOQUARTER.Trap.EffectPlaceholder'}}">{{system.effect}}</textarea>
+
+  {{!-- What each result costs, worked out from the difficulty, damage and effect. --}}
+  <h3>{{localize 'NOQUARTER.Trap.Outcomes'}}</h3>
+  {{#if outcomes.length}}
+  <ul class="trap-outcomes">
+    {{#each outcomes}}
+    <li><strong>{{label}}</strong><span>{{result}}</span></li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="trap-no-damage">{{localize 'NOQUARTER.Trap.NoDamageSet'}}</p>
+  {{/if}}
+</section>

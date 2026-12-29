@@ -24,7 +24,8 @@ export const TURN_STATES = Object.freeze({ READY: 'ready', ACTIVE: 'active', DON
 
 /**
  * The side a combatant fights on. Characters are always the players' side, even
- * when no player has claimed them and their token is still hostile. Any other
+ * when no player has claimed them and their token is still hostile, and traps
+ * are always the monsters' side. Any other
  * combatant is on the players' side when its token is friendly (an allied
  * monster), and on the monsters' side otherwise (hostile, neutral, secret).
  * @param {Combatant} combatant
@@ -32,6 +33,7 @@ export const TURN_STATES = Object.freeze({ READY: 'ready', ACTIVE: 'active', DON
  */
 export function getSide(combatant) {
   if (combatant.actor?.type === 'character') return SIDES.PLAYERS;
+  if (combatant.actor?.type === 'trap') return SIDES.MONSTERS;
   const friendly = combatant.token?.disposition === CONST.TOKEN_DISPOSITIONS.FRIENDLY;
   return friendly ? SIDES.PLAYERS : SIDES.MONSTERS;
 }

@@ -11,6 +11,7 @@
       "Item": "No Quarter Item Sheet"
     },
     "Tabs": {
+      "trap": "Trap",
       "abilities": "Abilities",
       "attributes": "Attributes",
       "description": "Description",
@@ -119,7 +120,7 @@
     },
     "Breather": {
       "Label": "Breather",
-      "Hint": "Restores Health and Stamina to full and removes all conditions. Wounds stay. Every player has to agree.",
+      "Hint": "Restores Health and Stamina to full and removes all conditions. Wounds stay. Takes 10 minutes, and every player has to agree.",
       "SheetHint": "Breather: Opens the party overview, where you can ask the party to take one",
       "Take": "Take a Breather",
       "InCombat": "A breather can't be taken during combat.",
@@ -156,6 +157,18 @@
       "GiveConfirm": "Restore {name}'s Health and Stamina to full and remove all their conditions?",
       "GiveInCombat": "{name} is in combat."
     },
+    "Clock": {
+      "Day": "Day {day}",
+      "DayLabel": "Day",
+      "TimeLabel": "Time",
+      "Minute": "1 min",
+      "TenMinutes": "10 min",
+      "Hour": "1 hour",
+      "EightHours": "8 hours",
+      "AdvanceHint": "Move the clock forward {time}",
+      "Set": "Set the clock",
+      "SetHint": "Moving the clock forward runs down spells. Moving it back gives them that time back, but doesn't bring back any that have expired."
+    },
     "Overview": {
       "Title": "Party Overview",
       "Empty": "There are no characters in this scene.",
@@ -168,6 +181,32 @@
         "Wounded": "Wounded",
         "Dead": "Dead"
       }
+    },
+    "SharedUses": {
+      "Label": "Shared uses",
+      "Placeholder": "None",
+      "Hint": "Abilities on this monster with the same name here share their uses: using one spends a use of all of them.",
+      "With": "Shares its uses with {names}"
+    },
+    "Importer": {
+      "Title": "Import Monsters",
+      "Button": "Import Monsters",
+      "Hint": "Paste one or more stat blocks. Each one starts with its name and level, such as \"Couatle  Level 2\". Check the preview before importing.",
+      "Placeholder": "Couatle\tLevel 2\nGood celestial\nHealth. 12 (PDR 0, MDR 0) Stats. 60/0/0\nBite. Physical 5 ft. 3 damage.\nConstrict (1x). Physical 5 ft. 4 damage and Restrained.",
+      "Folder": "Folder",
+      "NoFolder": "No folder",
+      "Import": "Import",
+      "Level": "Level {level}",
+      "Boss": "Boss",
+      "Empty": "The monsters read from the text appear here.",
+      "NothingFound": "No stat blocks found. Each one needs a first line ending in \"Level N\".",
+      "SharedWith": "Shared uses: {names}",
+      "SrdBoon": "SRD",
+      "SrdBoonHint": "Copied from the SRD boss boons, with its automation and its SRD text.",
+      "NewBoon": "New",
+      "NewBoonHint": "Not an SRD boon: a new boon with the pasted text, and no automation.",
+      "BoonDiffers": "The pasted text isn't the same as the SRD boon's. The SRD boon is used as it is.",
+      "Done": "Imported {count} monster(s): {names}."
     },
     "RacialSkill": {
       "Title": "Racial Skills",
@@ -273,6 +312,37 @@
       "Huge": "Huge",
       "Gargantuan": "Gargantuan"
     },
+    "Trap": {
+      "Level": "Level",
+      "CategoryLabel": "Category",
+      "DifficultyLabel": "Difficulty",
+      "Damage": "Damage",
+      "DamageHint": "The trap's full damage for its level and difficulty. 0 for a trap that deals no damage.",
+      "DamageType": "Damage Type",
+      "Effect": "Effects and Notes",
+      "EffectHint": "Shown when a creature fails its save. Conditions named here are applied to it.",
+      "EffectPlaceholder": "Poisoned for 1d4 turns.",
+      "Trigger": "Trigger Trap",
+      "TriggerHint": "Posts buttons to chat for saving against the trap. The result is applied to the creature that saves.",
+      "CardTitle": "{name} goes off!",
+      "CardHint": "Click to save with your selected token, or else your own character.",
+      "SaveButton": "{stat} Save",
+      "SaveLabel": "{stat} save: {name}",
+      "NoCheck": "Pick at least one stat for the check first.",
+      "NoRoller": "Select the token of the character or monster making the save.",
+      "AlreadySaved": "{name} has already saved against this trap.",
+      "Avoided": "Avoids the trap",
+      "Check": "Stat Check",
+      "CheckHint": "The stat a character uses against the trap. With more than one, any of them works.",
+      "Outcomes": "Check Results",
+      "NoDamage": "No damage",
+      "NoDamageSet": "This trap has no damage or effect yet. Set them above to see what each result costs.",
+      "DamageResult": "{damage} {type} damage",
+      "Wound": "{count} wound",
+      "NoItems": "Traps can't have items or abilities.",
+      "Category": { "simple": "Simple", "complex": "Complex" },
+      "Difficulty": { "easy": "Easy", "medium": "Medium", "hard": "Hard" }
+    },
     "DamageType": {
       "Physical": "Physical",
       "Magic": "Magic"
@@ -337,6 +407,9 @@
       "TargetsMany": "Up to {count} targets",
       "NoToken": "Drop it onto a token to apply it.",
       "NoGM": "A GM must be connected to apply this to {name}.",
+      "TakesWounds": "Takes {count} wound",
+      "NoWounds": "{count} wound: this creature doesn't use wounds, so the GM decides what happens",
+      "NoHealth": "{name} has no health, so it can't be hit.",
       "AskType": "Damage type",
       "AskTypePrompt": "This damage has no type. Is it physical or magical?",
       "Damage": "Takes {damage} damage ({type})",
@@ -547,7 +620,8 @@
   "TYPES": {
     "Actor": {
       "character": "Character",
-      "npc": "NPC"
+      "npc": "NPC",
+      "trap": "Trap"
     },
     "Item": {
       "item": "Item",

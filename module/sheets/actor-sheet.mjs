@@ -4,6 +4,8 @@ import {
   prepareActiveEffectCategories,
 } from '../helpers/effects.mjs';
 import { conditionChecks, postConditionChecks, rollConditionCheck } from '../helpers/condition-checks.mjs';
+import { conditionName, parseConditions } from '../helpers/damage.mjs';
+import { triggerTrap } from '../helpers/traps.mjs';
 import { formatRange } from '../helpers/range.mjs';
 import { buildingLocked, finishBuilding } from '../helpers/build-mode.mjs';
 import { addRacialSkill, addSkill } from '../helpers/racial-skills.mjs';
@@ -16,7 +18,7 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 const TEMPLATES = 'systems/no-quarter/templates/actor';
 
 /**
- * The actor sheet for characters and monsters (npc).
+ * The actor sheet for characters, monsters (npc) and traps.
  * @extends {ActorSheetV2}
  */
 export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
@@ -41,6 +43,7 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
       conditionCheck: NoQuarterActorSheet.#onConditionCheck,
       postConditionChecks: NoQuarterActorSheet.#onPostConditionChecks,
       postDescription: NoQuarterActorSheet.#onPostDescription,
+      triggerTrap: NoQuarterActorSheet.#onTriggerTrap,
       chooseSpells: NoQuarterActorSheet.#onChooseSpells,
       ...effectActions,
     },
@@ -49,12 +52,13 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   /**
    * The header and abilities tab are swapped for the actor's type in
    * _configureRenderParts. Characters have a Skills tab where monsters have a
-   * Description tab.
+   * Description tab. Traps only have a Trap and a Description tab.
    * @override
    */
   static PARTS = {
     header: { template: `${TEMPLATES}/header-character.hbs` },
     tabs: { template: 'templates/generic/tab-navigation.hbs' },
+    trap: { template: `${TEMPLATES}/tab-trap.hbs`, scrollable: [''] },
     abilities: { template: `${TEMPLATES}/tab-abilities-character.hbs`, scrollable: [''] },
     skills: { template: `${TEMPLATES}/tab-skills.hbs`, scrollable: [''] },
     description: { template: `${TEMPLATES}/tab-description.hbs` },
@@ -67,6 +71,7 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   static TABS = {
     primary: {
       tabs: [
+        { id: 'trap' },
         { id: 'abilities' },
         { id: 'skills' },
         { id: 'description' },
@@ -96,7 +101,7 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     const parts = super._configureRenderParts(options);
     const type = this.actor.type;
     parts.header.template = `${TEMPLATES}/header-${type}.hbs`;
-    parts.abilities.template = `${TEMPLATES}/tab-abilities-${type}.hbs`;
+    if (type !== 'trap') parts.abilities.template = `${TEMPLATES}/tab-abilities-${type}.hbs`;
     for (const tab of this.#hiddenTabs()) delete parts[tab];
     return parts;
   }
@@ -106,6 +111,10 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     const config = super._getTabsConfig(group);
     if (group !== 'primary') return config;
     const hidden = this.#hiddenTabs();
+    // A trap doesn't have the tab that other sheets open on.
+    if (hidden.includes(this.tabGroups[group])) {
+      this.tabGroups[group] = config.tabs.find((t) => !hidden.includes(t.id)).id;
+    }
     return { ...config, tabs: config.tabs.filter((t) => !hidden.includes(t.id)) };
   }
 
@@ -114,9 +123,10 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    * @returns {string[]}
    */
   #hiddenTabs() {
+    if (this.actor.type === 'trap') return ['abilities', 'skills', 'items', 'spells', 'effects'];
     // Monsters don't cast spells or have skills; characters keep skills where
     // monsters have their description.
-    return this.actor.type === 'npc' ? ['skills', 'spells'] : ['description'];
+    return this.actor.type === 'npc' ? ['trap', 'skills', 'spells'] : ['trap', 'description'];
   }
 
   /* -------------------------------------------- */
@@ -174,6 +184,11 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     context.tab = context.tabs[partId];
 
     switch (partId) {
+      case 'trap':
+        context.checkStatsField = this.actor.system.schema.fields.checkStats;
+        context.checkStatsValue = [...this.actor.system.checkStats];
+        context.outcomes = this._prepareTrapOutcomes();
+        break;
       case 'abilities':
         if (this.actor.type === 'npc') context.boons = await this._prepareBoons();
         break;
@@ -331,6 +346,28 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   }
 
   /**
+   * What each result of the check against a trap costs, ready to show, such as
+   * "Failure: 1 wound, Poisoned (1d4)". Empty for a trap with no damage or effect.
+   * @returns {{label: string, result: string}[]}
+   * @protected
+   */
+  _prepareTrapOutcomes() {
+    const { outcomes, damageType, effect } = this.actor.system;
+    if (!this.actor.system.damage && !effect.trim()) return [];
+    const type = game.i18n.localize(CONFIG.NOQUARTER.damageTypes[damageType]);
+    const conditions = parseConditions(effect).map(({ id, formula }) =>
+      formula && formula !== '1' ? `${conditionName(id)} (${formula})` : conditionName(id)
+    );
+    return outcomes.map(({ degree, damage, wounds }) => {
+      let result = game.i18n.localize('NOQUARTER.Trap.NoDamage');
+      if (wounds) result = game.i18n.format('NOQUARTER.Trap.Wound', { count: wounds });
+      else if (damage) result = game.i18n.format('NOQUARTER.Trap.DamageResult', { damage, type });
+      if (degree === 'failure') result = [result, ...conditions].join(', ');
+      return { label: game.i18n.localize(CONFIG.NOQUARTER.successDegrees[degree]), result };
+    });
+  }
+
+  /**
    * A boss's boons, each with its description ready to show on the sheet.
    * @returns {Promise<object[]>}
    * @protected
@@ -376,6 +413,8 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
         basicIndex: basicOrder.indexOf(i.system.basicKey),
         system: i.system,
         chances: i.system.chances,
+        // The abilities it shares its uses with, for the link icon by its uses.
+        sharedNames: i.system.sharedWith.map((s) => s.name).join(', '),
         ...this._abilityStatInfo(i),
       }))
       .sort((a, b) => {
@@ -478,12 +517,51 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
   /* -------------------------------------------- */
 
   /**
+   * Rows can be dragged, and the browser drags the row even when the drag
+   * starts in one of its text boxes. Switch that off while the mouse is held
+   * down in a box, so dragging there selects (and scrolls) its text as usual.
+   * @override
+   */
+  _attachFrameListeners() {
+    super._attachFrameListeners();
+    this.element.addEventListener('pointerdown', (event) => {
+      const row = event.target.closest(':read-write')?.closest('[draggable="true"]');
+      if (!row) return;
+      row.draggable = false;
+      const controller = new AbortController();
+      const restore = () => {
+        row.draggable = true;
+        controller.abort();
+      };
+      for (const type of ['pointerup', 'pointercancel']) {
+        window.addEventListener(type, restore, { capture: true, signal: controller.signal });
+      }
+    }, { capture: true });
+  }
+
+  /**
+   * Text already selected in a box can be dragged by the browser itself. That
+   * isn't a drag of the row it's in.
+   * @override
+   */
+  async _onDragStart(event) {
+    if (event.target.closest?.(':read-write')) return event.preventDefault();
+    return super._onDragStart(event);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Racial skills dropped onto the sheet go to the Skills tab wherever they
    * land, like any other item. The rules for taking them, and the choice some
    * ask for, are in helpers/racial-skills.mjs, shared with the character builder.
    * @override
    */
   async _onDropItem(event, item) {
+    if (this.actor.type === 'trap') {
+      ui.notifications.warn('NOQUARTER.Trap.NoItems', { localize: true });
+      return null;
+    }
     if (item.type === 'skill' && item.parent !== this.actor) return this.#onDropSkill(event, item);
     if (item.type === 'boon' && item.parent !== this.actor) return this.#onDropBoon(event, item);
     if (item.type !== 'racialSkill' || item.parent === this.actor) return super._onDropItem(event, item);
@@ -616,10 +694,12 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
     // Emptying either uses box removes the limit, so the ability is unlimited
     // again and starts full if a limit is set later.
     if ((field === 'remaining' || field === 'uses') && value === null) {
-      return item.update({ 'system.uses': null, 'system.used': 0 });
+      return item.setUsesSpent({ 'system.uses': null, 'system.used': 0 });
     }
     // Uses are shown as the number left, but stored as the number used.
-    if (field === 'remaining') return item.update({ 'system.used': item.system.uses - value });
+    // Abilities that share their uses all change together.
+    if (field === 'remaining') return item.setUsesSpent({ 'system.used': item.system.uses - value });
+    if (field === 'uses') return item.setUsesSpent({ 'system.uses': value });
     // A refused change (such as a rank the rules don't allow) puts the old value back in the box.
     const updated = await item.update({ [`system.${field}`]: value });
     if (!updated) this.render();
@@ -711,6 +791,17 @@ export class NoQuarterActorSheet extends HandlebarsApplicationMixin(ActorSheetV2
    */
   static #onPostDescription(event, target) {
     return this.#getItem(target)?.postDescription();
+  }
+
+  /**
+   * Set off a trap, posting its save buttons to chat (see helpers/traps.mjs).
+   * @this {NoQuarterActorSheet}
+   */
+  static async #onTriggerTrap() {
+    if (!this.isEditable) return;
+    // Save what is still being typed, so the card matches the sheet.
+    await this.submit();
+    return triggerTrap(this.actor);
   }
 
   /**

@@ -1,0 +1,16 @@
+{{!-- The paste box and the folder the new monsters go in. The preview beside it updates as you type. --}}
+<section class="importer-input">
+  <p class="hint">{{localize 'NOQUARTER.Importer.Hint'}}</p>
+  <textarea name="text" spellcheck="false" placeholder="{{localize 'NOQUARTER.Importer.Placeholder'}}">{{text}}</textarea>
+  <div class="importer-footer">
+    <label>
+      {{localize 'NOQUARTER.Importer.Folder'}}
+      <select name="folder">
+        {{selectOptions folders selected=folder blank=(localize 'NOQUARTER.Importer.NoFolder')}}
+      </select>
+    </label>
+    <button type="button" data-action="import">
+      <i class="fa-solid fa-file-import"></i> {{localize 'NOQUARTER.Importer.Import'}}
+    </button>
+  </div>
+</section>

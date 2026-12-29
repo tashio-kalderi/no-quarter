@@ -9,6 +9,7 @@ import { NoQuarterCombatTracker } from './applications/combat-tracker.mjs';
 import { ProgressionConfig } from './applications/progression-config.mjs';
 import { CharacterBuilder, registerCharacterBuilder } from './applications/character-builder.mjs';
 import { openPartyOverview, registerPartyOverview } from './applications/party-overview.mjs';
+import { MonsterImporter, openMonsterImporter, registerMonsterImporter } from './applications/monster-importer.mjs';
 // Import helper/utility classes and constants.
 import { preloadHandlebarsTemplates } from './helpers/templates.mjs';
 import { NOQUARTER } from './helpers/config.mjs';
@@ -19,6 +20,7 @@ import { registerMovementRuler } from './helpers/movement-ruler.mjs';
 import { registerVision } from './helpers/vision.mjs';
 import { registerHits } from './helpers/damage.mjs';
 import { registerConditionChecks } from './helpers/condition-checks.mjs';
+import { registerTraps } from './helpers/traps.mjs';
 import { registerItemUse } from './helpers/items.mjs';
 import { registerAttackBox } from './helpers/attack-builder.mjs';
 import { migrateWorld, registerMigrationSettings } from './helpers/migrations.mjs';
@@ -39,6 +41,8 @@ Hooks.once('init', function () {
     NoQuarterItem,
     CharacterBuilder,
     openPartyOverview,
+    MonsterImporter,
+    openMonsterImporter,
     rollItemMacro,
   };
 
@@ -57,6 +61,9 @@ Hooks.once('init', function () {
 
   // The characters in the scene at a glance, and where a breather is asked for.
   registerPartyOverview();
+
+  // Monsters made from stat blocks pasted as text, from the Actors sidebar.
+  registerMonsterImporter();
 
   // Show wounds on tokens.
   registerWoundBadge();
@@ -91,12 +98,16 @@ Hooks.once('init', function () {
   registerConditionChecks();
   registerItemUse();
 
+  // A triggered trap's chat card has buttons to save against it, see helpers/traps.mjs.
+  registerTraps();
+
   // Define custom Document and DataModel classes.
   // The types themselves are declared under `documentTypes` in system.json.
   CONFIG.Actor.documentClass = NoQuarterActor;
   CONFIG.Actor.dataModels = {
     character: models.NoQuarterCharacter,
     npc: models.NoQuarterNPC,
+    trap: models.NoQuarterTrap,
   };
   CONFIG.Item.documentClass = NoQuarterItem;
   CONFIG.Item.dataModels = {

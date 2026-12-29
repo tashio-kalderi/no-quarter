@@ -1,0 +1,38 @@
+<header class="sheet-header">
+  <img class="profile-img" src="{{actor.img}}" data-edit="img" data-action="editImage" title="{{actor.name}}" height="100" width="100"/>
+  <div class="header-fields">
+    <h1 class="charname"><input name="name" type="text" value="{{actor.name}}" placeholder="Name"/></h1>
+    <div class="resources trap-identity grid grid-5col">
+      <div class="resource flex-group-center">
+        <label class="resource-label">{{localize 'NOQUARTER.Trap.Level'}}</label>
+        <input type="text" name="system.level" value="{{system.level}}" data-dtype="Number"/>
+      </div>
+
+      <div class="resource flex-group-center">
+        <label class="resource-label">{{localize 'NOQUARTER.Trap.CategoryLabel'}}</label>
+        <select name="system.category">
+          {{selectOptions config.trapCategories selected=system.category localize=true}}
+        </select>
+      </div>
+
+      <div class="resource flex-group-center">
+        <label class="resource-label">{{localize 'NOQUARTER.Trap.DifficultyLabel'}}</label>
+        <select name="system.difficulty">
+          {{selectOptions config.trapDifficulties selected=system.difficulty labelAttr="label" localize=true}}
+        </select>
+      </div>
+
+      <div class="resource flex-group-center" data-tooltip="{{localize 'NOQUARTER.Trap.DamageHint'}}">
+        <label class="resource-label">{{localize 'NOQUARTER.Trap.Damage'}}</label>
+        <input type="text" name="system.damage" value="{{system.damage}}" data-dtype="Number"/>
+      </div>
+
+      <div class="resource flex-group-center">
+        <label class="resource-label">{{localize 'NOQUARTER.Trap.DamageType'}}</label>
+        <select name="system.damageType">
+          {{selectOptions config.damageTypes selected=system.damageType localize=true}}
+        </select>
+      </div>
+    </div>
+  </div>
+</header>

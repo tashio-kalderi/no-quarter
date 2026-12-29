@@ -111,6 +111,9 @@
           {{/if}}
           <input type="text" class="ability-field" data-field="uses" data-dtype="Number" data-nullable="true"
                  data-min="1" title="Times it can be used in one combat (empty for unlimited)" value="{{item.system.uses}}"/>
+          {{#if item.sharedNames}}
+            <i class="fa-solid fa-link shared-uses" data-tooltip="{{localize 'NOQUARTER.SharedUses.With' names=item.sharedNames}}"></i>
+          {{/if}}
         </div>
         <div>
           <input type="text" class="ability-field" data-field="attacks" data-dtype="Number" data-min="1"

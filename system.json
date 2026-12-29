@@ -77,7 +77,8 @@
   "documentTypes": {
     "Actor": {
       "character": {},
-      "npc": {}
+      "npc": {},
+      "trap": {}
     },
     "Item": {
       "item": {},

@@ -1,0 +1,44 @@
+// Trap sheet: the boxes in the header, the stats for the check and what each
+// result of it costs.
+.trap-identity {
+  margin: 4px 0;
+
+  input[type='text'],
+  select {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.trap-trigger {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.trap textarea {
+  resize: vertical;
+}
+
+.trap-check multi-checkbox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.trap-outcomes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  }
+}
+
+.trap-no-damage {
+  font-style: italic;
+  opacity: 0.75;
+}

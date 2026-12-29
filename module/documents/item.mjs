@@ -16,6 +16,23 @@ import { durationText, parseDuration } from '../helpers/durations.mjs';
  */
 export class NoQuarterItem extends Item {
   /**
+   * Set how many uses of an ability are spent, and any other changes to its
+   * uses, on it and on every ability that shares its uses (see
+   * NoQuarterAbility#sharedWith), so they stay the same.
+   * @param {object} changes   Such as {'system.used': 1}
+   * @returns {Promise<Item[]>}
+   */
+  async setUsesSpent(changes) {
+    const group = [this, ...this.system.sharedWith];
+    if (group.length === 1 || !this.actor) return [await this.update(changes)].filter(Boolean);
+    return this.actor.updateEmbeddedDocuments(
+      'Item',
+      group.map((i) => ({ _id: i.id, ...changes })),
+      { noQuarterSharedUses: true }
+    );
+  }
+
+  /**
    * Augment the basic Item data model with additional dynamic data.
    */
   prepareData() {
@@ -207,6 +224,16 @@ export class NoQuarterItem extends Item {
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
     if (userId !== game.user.id || !this.actor) return;
+    // A change to the uses made some other way, such as on the item's own
+    // sheet, goes to the abilities that share them too.
+    if (this.type === 'ability' && !options.noQuarterSharedUses && this.system.sharedWith.length) {
+      const uses = changed.system?.uses;
+      const used = changed.system?.used;
+      const sync = {};
+      if (uses !== undefined) sync['system.uses'] = uses;
+      if (used !== undefined) sync['system.used'] = used;
+      if (Object.keys(sync).length) this.setUsesSpent(sync);
+    }
     // An ability's spells follow its rank (see helpers/spells.mjs).
     if (options.noQuarterSpellSync) syncSpells(this);
     if (options.noQuarterAbilityMoved) this.#moveAbilityRank(options.noQuarterAbilityMoved);
@@ -467,7 +494,7 @@ export class NoQuarterItem extends Item {
         if (!enough()) return;
         await item.actor.update({ 'system.stamina.value': item.actor.system.stamina.value - cost });
       }
-      if (limited) await item.update({ 'system.used': used + 1 });
+      if (limited) await item.setUsesSpent({ 'system.used': used + 1 });
       // Each attack counts as its own roll for the conditions' costs.
       const attacks = attackRolls(item.actor, asked, isMonster ? item.system.attacks : 1);
       await applyRollCosts(item.actor, attacks);

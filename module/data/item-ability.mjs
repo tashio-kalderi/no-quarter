@@ -145,6 +145,10 @@ export default class NoQuarterAbility extends NoQuarterItemBase {
     // instead of the uses left so that changing the maximum keeps working; see
     // `remaining` and NoQuarterActor#resetAbilityUses.
     schema.used = new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 });
+    // Monster abilities only: abilities with the same name here share their
+    // uses, such as Claw and Spit from "Claw/Spit (1x)": using one spends a use
+    // of both. Blank for uses of its own. See NoQuarterItem#setUsesSpent.
+    schema.sharedUses = new fields.StringField({ required: true, blank: true, initial: '' });
     // Set on the abilities every character starts with (see config.mjs).
     schema.basicKey = new fields.StringField({ required: true, blank: true, initial: '' });
 
@@ -173,6 +177,20 @@ export default class NoQuarterAbility extends NoQuarterItemBase {
   /** Uses left this combat, counting down from `uses`; null when unlimited. */
   prepareDerivedData() {
     this.remaining = this.uses ? Math.max(0, this.uses - this.used) : null;
+  }
+
+  /**
+   * The other abilities on the same actor that share this one's uses (see
+   * `sharedUses`), or none.
+   * @type {Item[]}
+   */
+  get sharedWith() {
+    const actor = this.parent?.actor;
+    const group = this.sharedUses.trim().toLowerCase();
+    if (!actor || !group) return [];
+    return actor.items.filter(
+      (i) => i !== this.parent && i.type === 'ability' && i.system.sharedUses.trim().toLowerCase() === group
+    );
   }
 
   /**
